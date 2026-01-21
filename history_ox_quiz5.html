@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초등학생 역사 OX 퀴즈!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #FFB7B2;
+            /* Pastel Pink */
+            --secondary-color: #B5EAD7;
+            /* Pastel Green */
+            --accent-color: #C7CEEA;
+            /* Pastel Purple */
+            --text-color: #555;
+            --white: #ffffff;
+            --button-o: #FF9AA2;
+            --button-x: #85E3FF;
+        }
+
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #FFF2CC;
+            /* Light Yellow Background */
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background-image: radial-gradient(#FFDAC1 20%, transparent 20%), radial-gradient(#E2F0CB 20%, transparent 20%);
+            background-position: 0 0, 50px 50px;
+            background-size: 100px 100px;
+        }
+
+        .container {
+            background-color: var(--white);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            border: 5px solid #FFDAC1;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        h1 {
+            color: #FF9AA2;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #FFF;
+        }
+
+        .mascot {
+            font-size: 5rem;
+            margin: 10px 0;
+            display: inline-block;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-10px);
+            }
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        #start-screen .btn {
+            font-size: 1.5rem;
+            padding: 15px 40px;
+            margin-top: 20px;
+            background-color: var(--secondary-color);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #88d8b0;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        #start-screen .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #88d8b0;
+        }
+
+        .question-box {
+            background-color: #E2F0CB;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            font-size: 1.5rem;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+            color: #555;
+            position: relative;
+        }
+
+        .question-box::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #E2F0CB transparent;
+        }
+
+        .answers {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+        }
+
+        .ox-btn {
+            width: 100px;
+            height: 100px;
+            font-size: 3rem;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            color: white;
+            font-family: 'Jua', sans-serif;
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.1);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-o {
+            background-color: var(--button-o);
+            box-shadow: 0 8px 0 #ff7e89;
+        }
+
+        .btn-x {
+            background-color: var(--button-x);
+            box-shadow: 0 8px 0 #5ac8eb;
+        }
+
+        .btn-o:active,
+        .btn-x:active {
+            transform: translateY(8px);
+            box-shadow: 0 0 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background-color: #eee;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .score-display {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #888;
+        }
+
+        /* Modal for correct/incorrect */
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 30px;
+            z-index: 10;
+        }
+
+        .feedback-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+        }
+
+        .feedback-text {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        #result-screen h2 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+
+        .final-score {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin: 20px 0;
+            text-shadow: 2px 2px 0 #eee;
+        }
+
+        .restart-btn {
+            background-color: var(--accent-color);
+            box-shadow: 0 5px 0 #a4aed6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div style="position: absolute; top: 15px; left: 15px;">
+            <a href="index5.html" style="text-decoration:none; font-size:1.5rem;">🔙</a>
+        </div>
+        <!-- Start Screen -->
+        <div id="start-screen" class="game-screen active">
+            <div class="mascot">🎓</div>
+            <h1>역사 OX 퀴즈왕</h1>
+            <p>초등학생을 위한 재미있는 역사 퀴즈!</p>
+            <p>문제를 읽고 O 또는 X를 골라주세요.</p>
+            <button class="btn" onclick="startGame()">게임 시작!</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="game-screen">
+            <div class="score-display">문제 <span id="current-q">1</span> / <span id="total-q">5</span></div>
+            <div class="progress-bar">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+            <div class="mascot">🤔</div>
+            <div class="question-box" id="question-text">
+                문제가 여기에 나옵니다.
+            </div>
+            <div class="answers">
+                <button class="ox-btn btn-o" onclick="checkAnswer(true)">O</button>
+                <button class="ox-btn btn-x" onclick="checkAnswer(false)">X</button>
+            </div>
+
+            <div id="feedback" class="feedback-overlay">
+                <div class="feedback-icon" id="feedback-icon">⭕</div>
+                <div class="feedback-text" id="feedback-msg">정답!</div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="game-screen">
+            <div class="mascot">🏆</div>
+            <h2>게임 종료!</h2>
+            <p>나의 점수는?</p>
+            <div class="final-score" id="final-score">100점</div>
+            <p id="result-message">참 잘했어요!</p>
+            <button class="btn restart-btn" onclick="initGame()">다시 하기</button>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [
+            // 기존 문제
+            {
+                q: "수나라와 당나라 때는 동아시아 나라들이 서로 문화를 주고받았다.",
+                a: true,
+                desc: "맞아요! 수⋅당 시기에는 동아시아 문화 교류가 활발했어요."
+            },
+            {
+                q: "크리스트교 세계와 이슬람 세계는 서로 친하게 지내기만 했다.",
+                a: false,
+                desc: "아니에요. 두 세계는 서로 충돌하기도 하고 교류하기도 했어요."
+            },
+            {
+                q: "몽골 제국 시기에는 유라시아 대륙의 교역(물건 사고팔기)이 활발했다.",
+                a: true,
+                desc: "딩동댕! 몽골 제국 덕분에 동서양 교류가 크게 늘어났어요."
+            },
+            {
+                q: "산업화는 기계와 공장이 생겨나 물건을 많이 만들게 된 것을 말한다.",
+                a: true,
+                desc: "정답입니다! 산업 혁명으로 사회가 크게 변했죠."
+            },
+            {
+                q: "시민 혁명은 왕의 권력을 더 강하게 만들기 위해 일어났다.",
+                a: false,
+                desc: "땡! 시민 혁명은 시민이 주인이 되는 나라를 만들기 위한 것이었어요."
+            },
+            {
+                q: "20세기 전반에는 전 세계적으로 큰 전쟁(세계 대전)이 두 번이나 있었다.",
+                a: true,
+                desc: "맞아요. 제1차, 제2차 세계 대전이 일어났어요."
+            },
+            {
+                q: "오스만 제국은 유럽 사회의 변화에 아무런 영향을 주지 않았다.",
+                a: false,
+                desc: "아니에요. 오스만 제국은 유럽과 영향을 주고받으며 성장했어요."
+            },
+            // 추가 문제 20개
+            {
+                q: "인도의 굽타 왕조 시기에는 힌두교 문화가 크게 발전했다.",
+                a: true,
+                desc: "정답! 이 시기에 인도의 고전 문화와 힌두교가 널리 퍼졌어요."
+            },
+            {
+                q: "십자군 전쟁은 크리스트교와 불교 사이의 전쟁이었다.",
+                a: false,
+                desc: "땡! 십자군 전쟁은 크리스트교와 이슬람교 사이의 전쟁이었어요."
+            },
+            {
+                q: "몽골 제국은 '역참'이라는 제도를 이용해 먼 곳까지 빠르게 소식을 전했다.",
+                a: true,
+                desc: "맞아요. 역참 덕분에 동양과 서양의 교류가 더욱 활발해졌죠."
+            },
+            {
+                q: "임진왜란은 중국의 명나라가 조선을 침략한 전쟁이다.",
+                a: false,
+                desc: "아니에요. 임진왜란은 일본이 조선을 침략한 전쟁이에요."
+            },
+            {
+                q: "오스만 제국은 이슬람 문화를 바탕으로 성장한 아주 큰 나라였다.",
+                a: true,
+                desc: "정답! 오스만 제국은 아시아, 아프리카, 유럽에 걸친 대제국이었어요."
+            },
+            {
+                q: "미국의 독립 혁명은 대표적인 시민 혁명 중 하나이다.",
+                a: true,
+                desc: "맞아요. 미국은 왕이 없는 민주 공화국을 세웠답니다."
+            },
+            {
+                q: "제국주의는 다른 나라와 평화롭게 지내려는 정책이다.",
+                a: false,
+                desc: "땡! 제국주의는 다른 나라를 침략하여 식민지로 만드는 정책이에요."
+            },
+            {
+                q: "아시아의 여러 나라는 제국주의 침략에 맞서 나라를 지키려고 노력했다.",
+                a: true,
+                desc: "정답! 우리나라도 일본의 침략에 맞서 독립운동을 했지요."
+            },
+            {
+                q: "제1차 세계 대전은 유럽에서 시작되어 전 세계로 퍼진 전쟁이다.",
+                a: true,
+                desc: "맞아요. 많은 나라들이 편을 갈라 싸운 큰 전쟁이었어요."
+            },
+            {
+                q: "당나라는 문을 닫아걸고 다른 나라와 교류하지 않았다.",
+                a: false,
+                desc: "아니에요. 당나라는 아주 개방적이어서 서역의 상인들도 많이 왔어요."
+            },
+            {
+                q: "에도 막부 시대 일본은 네덜란드 등 일부 나라를 빼고는 문을 닫았다.",
+                a: true,
+                desc: "정답! 이를 쇄국 정책이라고 해요."
+            },
+            {
+                q: "르네상스는 신 중심이 아닌 '인간' 중심의 문화를 되살리려는 운동이다.",
+                a: true,
+                desc: "맞아요! 고대 그리스와 로마 문화를 다시 연구했답니다."
+            },
+            {
+                q: "종교 개혁으로 인해 크리스트교는 가톨릭(구교)과 개신교(신교)로 나뉘었다.",
+                a: true,
+                desc: "정답! 루터와 칼뱅 같은 사람들이 종교 개혁을 이끌었어요."
+            },
+            {
+                q: "산업 혁명으로 물건을 만드는 속도가 예전보다 훨씬 느려졌다.",
+                a: false,
+                desc: "땡! 기계를 사용하면서 물건을 만드는 속도가 아주 빨라졌어요."
+            },
+            {
+                q: "산업 혁명은 환경 오염 문제를 일으키기도 했다.",
+                a: true,
+                desc: "맞아요. 공장에서 나오는 연기와 폐수로 환경이 나빠지기도 했어요."
+            },
+            {
+                q: "제2차 세계 대전이 끝난 후, 평화를 위해 국제 연합(UN)이 만들어졌다.",
+                a: true,
+                desc: "정답! 다시는 비극적인 전쟁을 하지 말자고 약속하며 만들었어요."
+            },
+            {
+                q: "송나라는 나침반, 화약 같은 발명품을 만들어 세계에 알렸다.",
+                a: true,
+                desc: "맞아요. 송나라의 발명품들은 세계 역사에 큰 영향을 주었어요."
+            },
+            {
+                q: "무굴 제국은 인도에서 이슬람 문화를 꽃피운 제국이다.",
+                a: true,
+                desc: "정답! 타지마할 같은 아름다운 건물이 이때 만들어졌어요."
+            },
+            {
+                q: "프랑스 혁명은 감옥인 바스티유 감옥을 습격하며 시작되었다.",
+                a: true,
+                desc: "맞아요. 프랑스 시민들이 왕의 절대 권력에 맞서 싸웠어요."
+            },
+            {
+                q: "대항해 시대에는 유럽 사람들이 배를 타고 새로운 항로를 찾아다녔다.",
+                a: true,
+                desc: "정답! 이로 인해 유럽과 아메리카 대륙이 서로 연결되었어요."
+            }
+        ];
+
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let correctCount = 0;
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function initGame() {
+            // 모든 문제를 무작위로 섞어서 출제 (문제 수 제한 없음)
+            questions = shuffle([...allQuestions]);
+            currentQuestionIndex = 0;
+            correctCount = 0;
+
+            document.getElementById('start-screen').classList.add('active');
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.remove('active');
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            updateQuestion();
+        }
+
+        function updateQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            document.getElementById('question-text').innerText = currentQ.q;
+            document.getElementById('current-q').innerText = currentQuestionIndex + 1;
+            document.getElementById('total-q').innerText = questions.length;
+
+            const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progressPercent}%`;
+
+            // Hide feedback
+            document.getElementById('feedback').style.display = 'none';
+        }
+
+        function checkAnswer(userAnswer) {
+            const currentQ = questions[currentQuestionIndex];
+            const feedback = document.getElementById('feedback');
+            const icon = document.getElementById('feedback-icon');
+            const msg = document.getElementById('feedback-msg');
+
+            feedback.style.display = 'flex';
+
+            if (userAnswer === currentQ.a) {
+                // Correct
+                correctCount++;
+                icon.innerText = '⭕';
+                msg.innerText = '정답!';
+                msg.style.color = '#FF9AA2';
+            } else {
+                // Incorrect
+                icon.innerText = '❌';
+                msg.innerText = '땡!';
+                msg.style.color = '#85E3FF';
+            }
+
+            // Adding description text
+            const desc = document.createElement('p');
+            desc.innerText = currentQ.desc;
+            desc.style.fontSize = "1rem";
+            desc.style.marginTop = "10px";
+            desc.id = "temp-desc";
+            if (!document.getElementById("temp-desc")) feedback.appendChild(desc);
+            else document.getElementById("temp-desc").innerText = currentQ.desc;
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    updateQuestion();
+                } else {
+                    endGame();
+                }
+            }, 2000); // 2초 뒤 다음 문제
+        }
+
+        function endGame() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+
+            const finalScore = Math.round((correctCount / questions.length) * 100);
+            document.getElementById('final-score').innerText = finalScore + "점 (" + correctCount + "개 정답)";
+
+            const resultMsg = document.getElementById('result-message');
+            if (finalScore === 100) {
+                resultMsg.innerText = "완벽해요! 역사 박사님!";
+            } else if (finalScore >= 80) {
+                resultMsg.innerText = "참 잘했어요!";
+            } else if (finalScore >= 60) {
+                resultMsg.innerText = "조금만 더 힘내요!";
+            } else {
+                resultMsg.innerText = "다시 한번 도전해봐요!";
+            }
+        }
+
+        // Initialize on load
+        window.onload = initGame;
+
+    </script>
+</body>
+
+</html>

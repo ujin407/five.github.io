@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신나는 초등 게임 세상</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&family=Do+Hyeon&family=Fredoka+One&display=swap');
+
+        :root {
+            --primary-color: #FFB74D;
+            /* Orange */
+            --secondary-color: #4DB6AC;
+            /* Teal */
+            --accent-color: #FF8A80;
+            /* Salmon */
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --bg-pattern: url('bg.png');
+        }
+
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #FFF3E0;
+            background-image: var(--bg-pattern);
+            background-size: 400px;
+            /* Adjust size of the pattern */
+            margin: 0;
+            padding: 0;
+            color: #5D4037;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #FFCc80, #FFA726);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            border-bottom-left-radius: 50px;
+            border-bottom-right-radius: 50px;
+        }
+
+        h1 {
+            font-family: 'Do Hyeon', sans-serif;
+            font-size: 3.5rem;
+            color: white;
+            margin: 0;
+            text-shadow: 3px 3px 0px #F57C00, 6px 6px 5px rgba(0, 0, 0, 0.2);
+            animation: bounceIn 1s;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            60% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        p.subtitle {
+            color: #FFF;
+            font-size: 1.5rem;
+            margin-top: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .category-title {
+            font-size: 2rem;
+            margin: 40px 0 20px;
+            color: #5D4037;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 20px;
+            width: fit-content;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid transparent;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            border-color: #FFD54F;
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #e65100;
+        }
+
+        .card-desc {
+            font-size: 1.1rem;
+            color: #795548;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .play-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            font-family: 'Jua', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.3s;
+            box-shadow: 0 5px 0 #00897B;
+        }
+
+        .play-btn:hover {
+            background-color: #26A69A;
+        }
+
+        .play-btn:active {
+            box-shadow: 0 2px 0 #00897B;
+            transform: translateY(3px);
+        }
+
+        /* Color Themes for Cards */
+        .theme-history .card-title {
+            color: #D84315;
+        }
+
+        .theme-history .play-btn {
+            background-color: #FF7043;
+            box-shadow: 0 5px 0 #E64A19;
+        }
+
+        .theme-history .play-btn:hover {
+            background-color: #F4511E;
+        }
+
+        .theme-korea .card-title {
+            color: #1565C0;
+        }
+
+        .theme-korea .play-btn {
+            background-color: #42A5F5;
+            box-shadow: 0 5px 0 #1E88E5;
+        }
+
+        .theme-korea .play-btn:hover {
+            background-color: #2196F3;
+        }
+
+        .theme-science .card-title {
+            color: #2E7D32;
+        }
+
+        .theme-science .play-btn {
+            background-color: #66BB6A;
+            box-shadow: 0 5px 0 #43A047;
+        }
+
+        .theme-science .play-btn:hover {
+            background-color: #4CAF50;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #8D6E63;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div style="position: absolute; top: 20px; left: 20px;">
+            <a href="index.html"
+                style="text-decoration:none; font-size:1.5rem; background: rgba(255,255,255,0.3); padding: 5px 15px; border-radius: 20px;">🏠
+                홈으로</a>
+        </div>
+        <h1>🎮 신나는 학교 게임 세상 🏫</h1>
+        <p class="subtitle">역사, 국어, 과학 게임을 한곳에서 즐겨봐요!</p>
+    </header>
+
+    <div class="container">
+
+        <!-- ALL GAMES SECTION -->
+        <div class="category-title">
+            <span>🎲</span> 전체 게임 목록
+        </div>
+        <div class="grid">
+
+            <!-- Korean Game -->
+            <div class="card theme-korea" onclick="location.href='korea_game5.html'">
+                <div class="card-icon">📖</div>
+                <div class="card-title">문학나라 모험</div>
+                <div class="card-desc">이야기 요정과 함께 떠나는 문학 여행! 퀴즈를 풀고 문학나라를 구해주세요.</div>
+                <div><a href="korea_game5.html" class="play-btn">모험 떠나기</a></div>
+            </div>
+
+            <!-- Science Game -->
+            <div class="card theme-science" onclick="location.href='science_game5.html'">
+                <div class="card-icon">🌱</div>
+                <div class="card-title">지구 지키기 매칭</div>
+                <div class="card-desc">지구가 아파요! 원인과 결과를 연결해서 지구를 지키는 방법을 배워봐요.</div>
+                <div><a href="science_game5.html" class="play-btn">지구 지키기</a></div>
+            </div>
+
+            <!-- History Puzzle -->
+            <div class="card theme-history" onclick="location.href='history_puzzle5.html'">
+                <div class="card-icon">🧩</div>
+                <div class="card-title">역사 낱말 찾기</div>
+                <div class="card-desc">숨겨진 역사 용어를 찾아보세요! 알록달록 색깔 힌트가 있어요.</div>
+                <div><a href="history_puzzle5.html" class="play-btn">게임 시작!</a></div>
+            </div>
+
+            <!-- History Quiz -->
+            <div class="card theme-history" onclick="location.href='history_quiz5.html'">
+                <div class="card-icon">🌍</div>
+                <div class="card-title">세계사 탐험</div>
+                <div class="card-desc">타임머신을 타고 세계사 퀴즈를 풀어봐요. 당나라부터 전쟁과 평화까지!</div>
+                <div><a href="history_quiz5.html" class="play-btn">게임 시작!</a></div>
+            </div>
+
+            <!-- History OX Quiz -->
+            <div class="card theme-history" onclick="location.href='history_ox_quiz5.html'">
+                <div class="card-icon">🙆‍♂️</div>
+                <div class="card-title">역사 OX 퀴즈왕</div>
+                <div class="card-desc">진실 혹은 거짓? 5문제 연속 정답에 도전해서 역사 박사가 되어보세요!</div>
+                <div><a href="history_ox_quiz5.html" class="play-btn">게임 시작!</a></div>
+            </div>
+
+            <!-- History Summarizing -->
+            <div class="card theme-history" onclick="location.href='history_summarizing5.html'">
+                <div class="card-icon">📜</div>
+                <div class="card-title">역사 기록장</div>
+                <div class="card-desc">배운 내용을 정리하고 나만의 역사 기록을 남겨보는 시간!</div>
+                <div><a href="history_summarizing5.html" class="play-btn">기록 하기</a></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        <p>친구들과 함께 재미있게 공부해요! 🌟</p>
+    </footer>
+
+</body>
+
+</html>

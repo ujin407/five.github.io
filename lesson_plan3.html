@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gagne's Lesson Architect (Intro-Body-Concl)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Jua&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4834d4;
+            --primary-light: #686de0;
+            --secondary: #22a6b3;
+            --intro-bg: #eccc68;
+            /* Warm yellow */
+            --body-bg: #7efff5;
+            /* Cool blue */
+            --concl-bg: #ff7675;
+            /* Soft red */
+            --bg: #f5f6fa;
+            --text: #2f3542;
+            --white: #ffffff;
+            --border: #dcdde1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--white);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        .brand {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.4rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand span {
+            background: var(--secondary);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-family: 'Noto Sans KR';
+        }
+
+        button {
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3c2bb3;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: #7f8fa6;
+        }
+
+        .btn-ghost:hover {
+            background: #f1f2f6;
+            color: var(--text);
+        }
+
+        main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar: Standards & Strategies */
+        .sidebar {
+            width: 350px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            color: #7f8fa6;
+            background: #f5f6fa;
+        }
+
+        .tab.active {
+            background: var(--white);
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+
+        .sidebar-content.active {
+            display: block;
+        }
+
+        /* Standard Selectors */
+        .std-selector {
+            margin-bottom: 15px;
+        }
+
+        .std-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #57606f;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+
+        .std-card {
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        /* Strategy Cards */
+        .strategy-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: grab;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: 0.2s;
+        }
+
+        .strategy-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .s-tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #dfe4ea;
+            margin-right: 5px;
+        }
+
+        .s-pre {
+            background: #ffeaa7;
+        }
+
+        .s-during {
+            background: #81ecec;
+        }
+
+        .s-post {
+            background: #fab1a0;
+        }
+
+        /* Workspace: 3 Stages */
+        .workspace {
+            flex: 1;
+            background: #f5f6fa;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .gagne-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+        }
+
+        .plan-header-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: none;
+            border-bottom: 2px solid #f1f2f6;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+
+        /* Group Sections for Intro/Body/Concl */
+        .stage-group {
+            margin-bottom: 30px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .stage-header {
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stage-intro .stage-header {
+            background: rgba(236, 204, 104, 0.2);
+            border-bottom: 1px solid #ffeaa7;
+        }
+
+        .stage-body .stage-header {
+            background: rgba(126, 255, 245, 0.2);
+            border-bottom: 1px solid #81ecec;
+        }
+
+        .stage-concl .stage-header {
+            background: rgba(255, 118, 117, 0.1);
+            border-bottom: 1px solid #fab1a0;
+        }
+
+        .g-event {
+            border-bottom: 1px solid #f1f2f6;
+            padding: 15px;
+            background: #fff;
+        }
+
+        .g-event:last-child {
+            border-bottom: none;
+        }
+
+        .g-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #57606f;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .g-badget {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: white;
+            background: #b2bec3;
+        }
+
+        .drop-zone {
+            min-height: 60px;
+            border: 2px dashed #e1e8ef;
+            border-radius: 8px;
+            padding: 10px;
+            background: #fdfdfd;
+            transition: 0.2s;
+        }
+
+        .drop-zone.drag-over {
+            background: #f0f3ff;
+            border-color: var(--primary);
+        }
+
+        .selected-strategy {
+            background: white;
+            border: 1px solid #dcdde1;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .ss-info {
+            flex: 1;
+        }
+
+        .ss-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .ss-input {
+            width: 100%;
+            border: 1px solid #eee;
+            padding: 5px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            margin-top: 4px;
+        }
+
+        .remove-btn {
+            color: #fab1a0;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .remove-btn:hover {
+            color: #d63031;
+        }
+
+        /* Print Style */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #printable,
+            #printable * {
+                visibility: visible;
+            }
+
+            #printable {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 30px;
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div style="position: absolute; left: 10px; top: 15px;">
+            <a href="index.html" style="text-decoration:none; font-size:1.2rem; margin-right: 15px; color:#333;">🏠
+                홈으로</a>
+        </div>
+        <div class="brand" style="margin-left: 120px;">
+            교과 수업 레시피 <span>with Gagne & TTL</span>
+        </div>
+        <div>
+            <button class="btn-ghost" onclick="reset()">초기화</button>
+            <button class="btn-primary" onclick="printPlan()">지도안 산출물 생성</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-tabs">
+                <div class="tab active" onclick="switchTab('std')">성취기준</div>
+                <div class="tab" onclick="switchTab('strat')">독서전략</div>
+            </div>
+
+            <!-- Tab 1: Standards from subject.ttl.txt -->
+            <div id="tab-std" class="sidebar-content active">
+                <div class="std-selector">
+                    <span class="std-label">① 교과 선택</span>
+                    <select id="subjectSelect" onchange="filterStandards()">
+                        <option value="국어">국어</option>
+                        <option value="사회">사회</option>
+                        <option value="과학">과학</option>
+                    </select>
+                </div>
+                <div class="std-selector">
+                    <span class="std-label">② 성취기준 선택</span>
+                    <select id="standardSelect" onchange="displayStandard()" size="10" style="height: 300px;">
+                        <!-- Options populated by JS -->
+                    </select>
+                </div>
+                <div id="selectedStdInfo" class="std-card" style="display:none;">
+                    <strong style="color:var(--primary)">선택 내용:</strong><br>
+                    <div id="stdText" style="margin-top:5px; margin-bottom:5px;"></div>
+                    <button onclick="applyStandard()" class="btn-primary" style="width:100%; margin-top:5px;">수업 목표로
+                        적용</button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Strategies from onto.ttl -->
+            <div id="tab-strat" class="sidebar-content">
+                <div style="margin-bottom:15px; font-size:0.85rem; color:#888;">
+                    ※ 활용할 전략을 우측의 적절한 단계로 드래그하세요.
+                </div>
+                <div id="strategyList">
+                    <!-- Javascript will populate -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Workspace -->
+        <div class="workspace">
+            <div class="gagne-container">
+                <input type="text" class="plan-header-input" id="lessonTopic" placeholder="수업 주제 (단원명) 입력...">
+
+                <div style="background:#fff3cd; color:#856404; padding:15px; border-radius:8px; margin-bottom:30px; display:none;"
+                    id="objectiveDisplay">
+                    <h4 style="margin-bottom:5px;">🎯 학습 목표 (성취기준)</h4>
+                    <div id="objectiveText"></div>
+                </div>
+
+                <!-- Group 1: Introduction -->
+                <div class="stage-group stage-intro">
+                    <div class="stage-header">
+                        <span>1. 도입 (Introduction)</span>
+                        <span style="font-size:0.8rem; font-weight:400;">주의집중 / 목표제시 / 선수학습</span>
+                    </div>
+                    <div id="intro-events">
+                        <!-- Events 1,2,3 -->
+                    </div>
+                </div>
+
+                <!-- Group 2: Development -->
+                <div class="stage-group stage-body">
+                    <div class="stage-header">
+                        <span>2. 전개 (Development)</span>
+                        <span style="font-size:0.8rem; font-weight:400;">내용제시 / 학습안내 / 연습 / 피드백</span>
+                    </div>
+                    <div id="body-events">
+                        <!-- Events 4,5,6,7 -->
+                    </div>
+                </div>
+
+                <!-- Group 3: Conclusion -->
+                <div class="stage-group stage-concl">
+                    <div class="stage-header">
+                        <span>3. 정리 (Conclusion)</span>
+                        <span style="font-size:0.8rem; font-weight:400;">평가 / 파지 및 전이</span>
+                    </div>
+                    <div id="concl-events">
+                        <!-- Events 8,9 -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Hidden Output Area -->
+    <div id="printable" style="display:none;">
+        <h2 style="text-align:center; padding-bottom:10px;">교수·학습 과정안</h2>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:20px;" border="1">
+            <tr>
+                <td style="padding:10px; background:#f5f5f5; width:15%; font-weight:bold; text-align:center;">주제</td>
+                <td style="padding:10px;" id="p-topic"></td>
+                <td style="padding:10px; background:#f5f5f5; width:15%; font-weight:bold; text-align:center;">교과</td>
+                <td style="padding:10px;" id="p-subject"></td>
+            </tr>
+            <tr>
+                <td style="padding:10px; background:#f5f5f5; font-weight:bold; text-align:center;">학습목표<br>(성취기준)</td>
+                <td style="padding:10px;" colspan="3" id="p-standard"></td>
+            </tr>
+        </table>
+
+        <table style="width:100%; border-collapse:collapse;" border="1">
+            <thead>
+                <tr style="background:#f5f5f5; text-align:center;">
+                    <th style="padding:10px; width:15%;">단계</th>
+                    <th style="padding:10px; width:20%;">가네(Gagne) 수업사태</th>
+                    <th style="padding:10px;">교수·학습 활동 (적용 전략 및 내용)</th>
+                </tr>
+            </thead>
+            <tbody id="p-tbody">
+                <!-- Dynamic Content -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // From subject.ttl.txt
+        const subjectData = [
+            { id: "Std_국어_12문학01-01", subject: "국어", title: "문학이 인간과 세계에 대한 이해를 돕는 자료" },
+            { id: "Std_국어_12문학01-02", subject: "국어", title: "문학 갈래의 특성과 문학 맥락 이해" },
+            { id: "Std_국어_12문학01-03", subject: "국어", title: "한국 문학의 범위와 변화 탐구" },
+            { id: "Std_국어_12문학01-04", subject: "국어", title: "한국 문학과 역사 상관성" },
+            { id: "Std_국어_12문학01-05", subject: "국어", title: "한국·외국 작품 비교 읽기" },
+            { id: "Std_국어_12문학01-06", subject: "국어", title: "문학 작품 내용·형식 연관성 이해" },
+            { id: "Std_국어_12문학01-07", subject: "국어", title: "공감적·비판적 문학 감상" },
+            { id: "Std_국어_12문학01-08", subject: "국어", title: "문학적 재구성과 창작" },
+            { id: "Std_사회_9역03-01", subject: "사회", title: "동아시아 국제 질서와 문화 탐구" },
+            { id: "Std_사회_9역03-02", subject: "사회", title: "인도·서아시아·지중해 정치·종교" },
+            { id: "Std_사회_9역03-03", subject: "사회", title: "크리스트교 세계 정치·교류" },
+            { id: "Std_사회_9역04-01", subject: "사회", title: "송·몽골 시대 교역권 성장" },
+            { id: "Std_사회_9역05-01", subject: "사회", title: "시민혁명과 국민국가" },
+            { id: "Std_과학_4과14-01", subject: "과학", title: "생태계 구성 요소 조사" },
+            { id: "Std_과학_4과14-02", subject: "과학", title: "먹이그물 표현" },
+            { id: "Std_과학_4과15-01", subject: "과학", title: "기체의 무게 설명" },
+            { id: "Std_과학_4과16-01", subject: "과학", title: "기후변화 현상 인식" },
+            { id: "Std_과학_4과16-03", subject: "과학", title: "기후변화 대응 실천" }
+        ];
+
+        // From onto.ttl (Strategies)
+        const strategies = [
+            { name: "예측 안내하기", stage: "PreReading", desc: "제목/삽화를 보고 내용 추측" },
+            { name: "브레인스토밍", stage: "PreReading", desc: "배경지식 활성화 및 확산적 사고" },
+            { name: "앙케이트/질문표", stage: "PreReading", desc: "학습자 흥미/실태 조사 및 질문 목록" },
+            { name: "KWL 차트", stage: "PreReading", desc: "K(안것)-W(알고싶은것)-L(배운것)" },
+            { name: "건너뛰며 읽기", stage: "PreReading", desc: "전반적 흐름 파악 (Skimming)" },
+            { name: "SQ3R", stage: "DuringReading", desc: "Survey-Question-Read-Recite-Review" },
+            { name: "생각 말하기", stage: "DuringReading", desc: "사고 구술 (Think Aloud)" },
+            { name: "질문탐구(QAR)", stage: "DuringReading", desc: "질문 유형에 따른 답 찾기" },
+            { name: "훑어 읽기", stage: "DuringReading", desc: "특정 정보를 빠르게 찾기 (Scanning)" },
+            { name: "그래픽 조직자", stage: "DuringReading", desc: "정보를 시각적으로 구조화" },
+            { name: "캐릭터 차트", stage: "DuringReading", desc: "인물 성격/행동 분석" },
+            { name: "요약하기", stage: "PostReading", desc: "중심 내용 간추리기" },
+            { name: "마인드맵", stage: "PostReading", desc: "핵심어 중심 방사형 정리" },
+            { name: "이야기 지도", stage: "PostReading", desc: "배경-사건-결말 흐름 정리" }
+        ];
+
+        // Gagne's Events Mapped to Intro/Body/Concl
+        const gagneStructure = {
+            'intro': [
+                { id: "g1", title: "주의 집중 시키기" },
+                { id: "g2", title: "학습 목표 제시" },
+                { id: "g3", title: "선수 학습 상기" }
+            ],
+            'body': [
+                { id: "g4", title: "자극 제시 (내용)" },
+                { id: "g5", title: "학습 안내 제공" },
+                { id: "g6", title: "수행 유도 (연습)" },
+                { id: "g7", title: "피드백 제공" }
+            ],
+            'concl': [
+                { id: "g8", title: "수행 평가" },
+                { id: "g9", title: "파지 및 전이" }
+            ]
+        };
+
+        // --- LOGIC ---
+        window.onload = function () {
+            renderGagneStages();
+            renderStrategies();
+            filterStandards(); // Init
+        };
+
+        function switchTab(t) {
+            document.querySelectorAll('.sidebar-content').forEach(d => d.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(d => d.classList.remove('active'));
+            document.getElementById('tab-' + t).classList.add('active');
+            if (t === 'std') document.querySelector('.tab:nth-child(1)').classList.add('active');
+            else document.querySelector('.tab:nth-child(2)').classList.add('active');
+        }
+
+        // Standards
+        function filterStandards() {
+            const sub = document.getElementById('subjectSelect').value;
+            const list = document.getElementById('standardSelect');
+            list.innerHTML = '';
+            subjectData.filter(d => d.subject === sub).forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.id;
+                opt.textContent = `[${d.subject}] ${d.title}`;
+                list.appendChild(opt);
+            });
+        }
+
+        function displayStandard() {
+            const id = document.getElementById('standardSelect').value;
+            const data = subjectData.find(d => d.id === id);
+            if (data) document.getElementById('stdText').textContent = data.title;
+            document.getElementById('selectedStdInfo').style.display = 'block';
+        }
+
+        function applyStandard() {
+            const id = document.getElementById('standardSelect').value;
+            const data = subjectData.find(d => d.id === id);
+            if (data) {
+                document.getElementById('objectiveDisplay').style.display = 'block';
+                document.getElementById('objectiveText').textContent = data.title;
+                // set topic placeholder if empty
+                if (!document.getElementById('lessonTopic').value) document.getElementById('lessonTopic').value = data.title + " 수업";
+            }
+        }
+
+        // Render Events Grouped
+        function renderGagneStages() {
+            const createEventHTML = (ev) => `
+            <div class="g-event">
+                <div class="g-title">
+                    <span class="g-badget">${ev.id.toUpperCase()}</span> ${ev.title}
+                </div>
+                <div class="drop-zone" id="${ev.id}" ondragover="allowDrop(event)" ondrop="drop(event)" placeholder="전략 드래그..."></div>
+            </div>
+        `;
+
+            document.getElementById('intro-events').innerHTML = gagneStructure['intro'].map(createEventHTML).join('');
+            document.getElementById('body-events').innerHTML = gagneStructure['body'].map(createEventHTML).join('');
+            document.getElementById('concl-events').innerHTML = gagneStructure['concl'].map(createEventHTML).join('');
+        }
+
+        function renderStrategies() {
+            const list = document.getElementById('strategyList');
+            list.innerHTML = '';
+            strategies.forEach(s => {
+                const el = document.createElement('div');
+                el.className = 'strategy-card';
+                el.draggable = true;
+                el.ondragstart = (e) => e.dataTransfer.setData('text/plain', JSON.stringify(s));
+
+                let color = '#dfe4ea'; let text = '기타';
+                if (s.stage.includes('Pre')) { color = '#ffeaa7'; text = '독전'; }
+                if (s.stage.includes('During')) { color = '#81ecec'; text = '독중'; }
+                if (s.stage.includes('Post')) { color = '#fab1a0'; text = '독후'; }
+
+                el.innerHTML = `
+                <div style="font-weight:600; font-size:0.9rem;">${s.name}</div>
+                <div style="font-size:0.75rem; color:#666; margin:4px 0;">${s.desc}</div>
+                <span class="s-tag" style="background:${color};">${text}</span>
+            `;
+                list.appendChild(el);
+            });
+        }
+
+        function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+        function drop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const data = e.dataTransfer.getData('text/plain');
+            if (!data) return;
+            addStrategy(e.currentTarget, JSON.parse(data));
+        }
+
+        function addStrategy(zone, s) {
+            const div = document.createElement('div');
+            div.className = 'selected-strategy';
+            div.innerHTML = `
+            <div class="ss-info">
+                <div class="ss-name">${s.name}</div>
+                <input type="text" class="ss-input" placeholder="수업 활동 상세 입력...">
+            </div>
+            <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+        `;
+            zone.appendChild(div);
+        }
+
+        function reset() {
+            if (confirm("모든 내용을 초기화하시겠습니까? (저장되지 않은 내용은 삭제됩니다)")) location.reload();
+        }
+
+        function printPlan() {
+            // Topic & Standard
+            document.getElementById('p-topic').textContent = document.getElementById('lessonTopic').value || "(미입력)";
+            const stdId = document.getElementById('standardSelect').value;
+            const std = subjectData.find(d => d.id === stdId);
+            document.getElementById('p-subject').textContent = std ? std.subject : "-";
+            document.getElementById('p-standard').textContent = std ? std.title : "-";
+
+            // Build Table
+            const tbody = document.getElementById('p-tbody');
+            tbody.innerHTML = '';
+
+            const stages = [
+                { name: "도입", key: "intro" },
+                { name: "전개", key: "body" },
+                { name: "정리", key: "concl" }
+            ];
+
+            let hasAnyContent = false;
+
+            stages.forEach(stage => {
+                const allEvents = gagneStructure[stage.key];
+
+                // Filter events: Only keep those that have selected strategies
+                const activeEvents = allEvents.filter(ev => {
+                    const zone = document.getElementById(ev.id);
+                    const strats = zone.querySelectorAll('.selected-strategy');
+                    return strats.length > 0;
+                });
+
+                if (activeEvents.length === 0) return; // Skip stage if no content
+                hasAnyContent = true;
+
+                let firstEventOfStage = true;
+                const rowspan = activeEvents.length;
+
+                activeEvents.forEach((ev) => {
+                    const zone = document.getElementById(ev.id);
+                    const strats = zone.querySelectorAll('.selected-strategy');
+
+                    let activityHTML = '';
+                    strats.forEach(s => {
+                        const n = s.querySelector('.ss-name').textContent;
+                        const i = s.querySelector('.ss-input').value;
+                        // Only add if there is text? OR just add the tag? 
+                        // User said "selected items", so tag is minimal requirement.
+                        // We will include text if present.
+                        activityHTML += `<div>• <b>[${n}]</b> ${i}</div>`;
+                    });
+
+                    const tr = document.createElement('tr');
+
+                    // Main Stage Cell (Intro/Body/Concl) - spans multiple rows
+                    if (firstEventOfStage) {
+                        tr.innerHTML = `<td rowspan="${rowspan}" style="text-align:center; font-weight:bold; background:#fafafa;">${stage.name}</td>`;
+                        firstEventOfStage = false;
+                    }
+
+                    tr.innerHTML += `
+                        <td style="text-align:center;">${ev.title}</td>
+                        <td style="padding:8px;">${activityHTML}</td>
+                    `;
+
+                    tbody.appendChild(tr);
+                });
+            });
+
+            if (!hasAnyContent) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:20px;">선택된 전략이나 활동 내용이 없습니다.</td></tr>';
+            }
+
+            window.print();
+        }
+
+    </script>
+</body>
+
+</html>

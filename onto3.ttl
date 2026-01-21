@@ -1,0 +1,260 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc:   <http://purl.org/dc/elements/1.1/> .
+@prefix ex:   <http://example.org/edu#> .
+
+#################################################################
+# Ontology
+#################################################################
+
+ex:ReadingStrategyOntology
+  a owl:Ontology ;
+  dc:title "학교도서관 독서교육 독서전략 범주화 온톨로지" ;
+  dc:description "인지전략(독서전략), 텍스트(글)의 구조/종류, 독서의 과정(독전/독서/독후)과 독서전략(도구/활동)을 연결하기 위한 OWL/RDFS 스키마" .
+
+#################################################################
+# Core Classes (그림의 큰 축)
+#################################################################
+
+ex:ReadingStrategy a owl:Class ;
+  rdfs:label "독서전략(활동/기법)"@ko ;
+  rdfs:comment "예측안내하기, 브레인스토밍, SQ3R 등 구체적 독서전략"@ko .
+
+ex:CognitiveStrategy a owl:Class ;
+  rdfs:label "인지전략(읽기 중 사고 과정)"@ko ;
+  rdfs:comment "독서목적 명료화, 사전지식활성화, 질의형성 등"@ko .
+
+ex:TextStructure a owl:Class ;
+  rdfs:label "텍스트(글)의 구조"@ko ;
+  rdfs:comment "문단/기능, 원인/결과, 문제/해결 등 글 구조"@ko .
+
+ex:TextType a owl:Class ;
+  rdfs:label "텍스트(글)의 종류"@ko ;
+  rdfs:comment "사실/주장/감상/친교 등"@ko .
+
+ex:ReadingProcessStage a owl:Class ;
+  rdfs:label "독서의 과정 단계"@ko ;
+  rdfs:comment "독전활동, 독서활동, 독후활동"@ko .
+
+#################################################################
+# Supporting Classes (학습지도안 연결을 위한 최소 확장)
+#################################################################
+
+ex:AchievementStandard a owl:Class ;
+  rdfs:label "성취기준"@ko .
+
+ex:Resource a owl:Class ;
+  rdfs:label "학습자료/자원"@ko .
+
+ex:LessonPlan a owl:Class ;
+  rdfs:label "학습지도안"@ko .
+
+ex:LessonPhase a owl:Class ;
+  rdfs:label "수업 단계(활동 묶음)"@ko .
+
+ex:LearningActivity a owl:Class ;
+  rdfs:label "학습활동"@ko .
+
+#################################################################
+# Object Properties (연결 관계)
+#################################################################
+
+ex:supportsCognitiveStrategy a owl:ObjectProperty ;
+  rdfs:domain ex:ReadingStrategy ;
+  rdfs:range  ex:CognitiveStrategy ;
+  rdfs:label "인지전략을 지원한다"@ko .
+
+ex:fitsTextStructure a owl:ObjectProperty ;
+  rdfs:domain ex:ReadingStrategy ;
+  rdfs:range  ex:TextStructure ;
+  rdfs:label "글 구조에 적합하다"@ko .
+
+ex:fitsTextType a owl:ObjectProperty ;
+  rdfs:domain ex:ReadingStrategy ;
+  rdfs:range  ex:TextType ;
+  rdfs:label "글 종류에 적합하다"@ko .
+
+ex:usedInStage a owl:ObjectProperty ;
+  rdfs:domain ex:ReadingStrategy ;
+  rdfs:range  ex:ReadingProcessStage ;
+  rdfs:label "독서 과정 단계에서 사용"@ko .
+
+ex:hasStandard a owl:ObjectProperty ;
+  rdfs:domain ex:LessonPlan ;
+  rdfs:range  ex:AchievementStandard ;
+  rdfs:label "성취기준을 포함"@ko .
+
+ex:usesStrategy a owl:ObjectProperty ;
+  rdfs:domain ex:LessonPlan ;
+  rdfs:range  ex:ReadingStrategy ;
+  rdfs:label "독서전략을 사용"@ko .
+
+ex:hasPhase a owl:ObjectProperty ;
+  rdfs:domain ex:LessonPlan ;
+  rdfs:range  ex:LessonPhase ;
+  rdfs:label "수업 단계를 가진다"@ko .
+
+ex:hasActivity a owl:ObjectProperty ;
+  rdfs:domain ex:LessonPhase ;
+  rdfs:range  ex:LearningActivity ;
+  rdfs:label "학습활동을 포함"@ko .
+
+ex:activityUsesStrategy a owl:ObjectProperty ;
+  rdfs:domain ex:LearningActivity ;
+  rdfs:range  ex:ReadingStrategy ;
+  rdfs:label "활동에서 사용하는 독서전략"@ko .
+
+ex:activityStage a owl:ObjectProperty ;
+  rdfs:domain ex:LearningActivity ;
+  rdfs:range  ex:ReadingProcessStage ;
+  rdfs:label "활동의 독서 과정 단계"@ko .
+
+#################################################################
+# Datatype Properties
+#################################################################
+
+ex:subject a owl:DatatypeProperty ;
+  rdfs:label "교과"@ko ;
+  rdfs:range xsd:string .
+
+ex:durationMinutes a owl:DatatypeProperty ;
+  rdfs:label "소요 시간(분)"@ko ;
+  rdfs:range xsd:integer .
+
+ex:note a owl:DatatypeProperty ;
+  rdfs:label "메모"@ko ;
+  rdfs:range xsd:string .
+
+ex:activityInstruction a owl:DatatypeProperty ;
+  rdfs:label "활동 안내(교사용 지시문)"@ko ;
+  rdfs:range xsd:string .
+
+#################################################################
+# Individuals: ReadingProcessStage (그림: 독전/독서/독후)
+#################################################################
+
+ex:Stage_PreReading  a ex:ReadingProcessStage ; rdfs:label "독전활동"@ko .
+ex:Stage_DuringReading a ex:ReadingProcessStage ; rdfs:label "독서활동"@ko .
+ex:Stage_PostReading a ex:ReadingProcessStage ; rdfs:label "독후활동"@ko .
+
+#################################################################
+# Individuals: TextType (그림: 사실/주장/감상/친교)
+#################################################################
+
+ex:TextType_Fact   a ex:TextType ; rdfs:label "사실"@ko .
+ex:TextType_Claim  a ex:TextType ; rdfs:label "주장"@ko .
+ex:TextType_Impression a ex:TextType ; rdfs:label "감상"@ko .
+ex:TextType_Social a ex:TextType ; rdfs:label "친교"@ko .
+
+#################################################################
+# Individuals: CognitiveStrategy (그림: 인지전략 목록)
+#################################################################
+
+ex:Cog_ClearPurpose     a ex:CognitiveStrategy ; rdfs:label "독서목적 명료화"@ko .
+ex:Cog_ActivatePrior    a ex:CognitiveStrategy ; rdfs:label "사전지식활성화"@ko .
+ex:Cog_FormQuestions    a ex:CognitiveStrategy ; rdfs:label "질의형성"@ko .
+ex:Cog_InferPredict     a ex:CognitiveStrategy ; rdfs:label "추론/예측"@ko .
+ex:Cog_Monitoring       a ex:CognitiveStrategy ; rdfs:label "모니터링"@ko .
+ex:Cog_CheckSpecific    a ex:CognitiveStrategy ; rdfs:label "특정정보확인"@ko .
+ex:Cog_SummarizeSynthesize a ex:CognitiveStrategy ; rdfs:label "요약/종합"@ko .
+
+#################################################################
+# Individuals: TextStructure (그림 상단 '텍스트(글)의 구조' 축)
+#  - 그림의 세부 글자 일부가 약어/축약 형태로 보이므로, 수업 설계에 흔히 쓰는 구조로 정규화해 제시
+#################################################################
+
+ex:Struct_ParagraphFunction a ex:TextStructure ; rdfs:label "문단/기능(구조)"@ko .
+ex:Struct_FlowSequence      a ex:TextStructure ; rdfs:label "흐름/순서(전개)"@ko .
+ex:Struct_CauseEffect       a ex:TextStructure ; rdfs:label "원인/결과"@ko .
+ex:Struct_ProblemSolution   a ex:TextStructure ; rdfs:label "문제/해결"@ko .
+ex:Struct_CompareContrast   a ex:TextStructure ; rdfs:label "비교/대조"@ko .
+ex:Struct_Classification    a ex:TextStructure ; rdfs:label "분류/구분"@ko .
+ex:Struct_Narrative         a ex:TextStructure ; rdfs:label "서사"@ko .
+
+#################################################################
+# Individuals: ReadingStrategy (그림 좌측 14개 전략)
+#################################################################
+
+ex:RS_PreviewPredict   a ex:ReadingStrategy ; rdfs:label "예측안내하기"@ko .
+ex:RS_Brainstorming    a ex:ReadingStrategy ; rdfs:label "브레인스토밍"@ko .
+ex:RS_SQ3R             a ex:ReadingStrategy ; rdfs:label "SQ3R"@ko .
+ex:RS_MindMap          a ex:ReadingStrategy ; rdfs:label "마인드맵"@ko .
+ex:RS_CharacterChart   a ex:ReadingStrategy ; rdfs:label "캐릭터 차트"@ko .
+ex:RS_SurveyQuestionSheet a ex:ReadingStrategy ; rdfs:label "앙케이트/질문표"@ko .
+ex:RS_KWL              a ex:ReadingStrategy ; rdfs:label "KWL"@ko .
+ex:RS_Summarizing      a ex:ReadingStrategy ; rdfs:label "요약기법"@ko .
+ex:RS_GraphicOrganizer a ex:ReadingStrategy ; rdfs:label "그래픽조직자"@ko .
+ex:RS_QAR              a ex:ReadingStrategy ; rdfs:label "QAR"@ko .
+ex:RS_StoryMap         a ex:ReadingStrategy ; rdfs:label "이야기지도"@ko .
+ex:RS_ThinkAloud       a ex:ReadingStrategy ; rdfs:label "생각 말하기"@ko .
+ex:RS_Skimming         a ex:ReadingStrategy ; rdfs:label "건너뛰며 읽기"@ko .
+ex:RS_Scanning         a ex:ReadingStrategy ; rdfs:label "훑어 읽기"@ko .
+
+#################################################################
+# Minimal Mapping: 전략 ↔ 인지전략/과정(예시 연결)
+# (그림의 매트릭스 전체를 1:1로 고정하기보다, 수업 설계에서 핵심으로 쓰이는 대표 연결을 제시)
+#################################################################
+
+# 독전활동(Pre) 중심
+ex:RS_PreviewPredict
+  ex:usedInStage ex:Stage_PreReading ;
+  ex:supportsCognitiveStrategy ex:Cog_ClearPurpose, ex:Cog_InferPredict ;
+  ex:fitsTextStructure ex:Struct_Narrative, ex:Struct_CauseEffect .
+
+ex:RS_Brainstorming
+  ex:usedInStage ex:Stage_PreReading ;
+  ex:supportsCognitiveStrategy ex:Cog_ActivatePrior, ex:Cog_FormQuestions .
+
+ex:RS_KWL
+  ex:usedInStage ex:Stage_PreReading, ex:Stage_PostReading ;
+  ex:supportsCognitiveStrategy ex:Cog_ActivatePrior, ex:Cog_ClearPurpose, ex:Cog_SummarizeSynthesize .
+
+# 독서활동(During) 중심
+ex:RS_SQ3R
+  ex:usedInStage ex:Stage_DuringReading ;
+  ex:supportsCognitiveStrategy ex:Cog_Monitoring, ex:Cog_CheckSpecific ;
+  ex:fitsTextStructure ex:Struct_FlowSequence, ex:Struct_ParagraphFunction .
+
+ex:RS_QAR
+  ex:usedInStage ex:Stage_DuringReading ;
+  ex:supportsCognitiveStrategy ex:Cog_CheckSpecific, ex:Cog_FormQuestions .
+
+ex:RS_ThinkAloud
+  ex:usedInStage ex:Stage_DuringReading ;
+  ex:supportsCognitiveStrategy ex:Cog_Monitoring, ex:Cog_InferPredict .
+
+# 독후활동(Post) 중심
+ex:RS_Summarizing
+  ex:usedInStage ex:Stage_PostReading ;
+  ex:supportsCognitiveStrategy ex:Cog_SummarizeSynthesize ;
+  ex:fitsTextType ex:TextType_Fact, ex:TextType_Claim .
+
+ex:RS_GraphicOrganizer
+  ex:usedInStage ex:Stage_DuringReading, ex:Stage_PostReading ;
+  ex:supportsCognitiveStrategy ex:Cog_SummarizeSynthesize, ex:Cog_CheckSpecific ;
+  ex:fitsTextStructure ex:Struct_CauseEffect, ex:Struct_ProblemSolution, ex:Struct_CompareContrast, ex:Struct_Classification .
+
+ex:RS_StoryMap
+  ex:usedInStage ex:Stage_DuringReading, ex:Stage_PostReading ;
+  ex:supportsCognitiveStrategy ex:Cog_SummarizeSynthesize, ex:Cog_InferPredict ;
+  ex:fitsTextStructure ex:Struct_Narrative .
+
+ex:RS_MindMap
+  ex:usedInStage ex:Stage_PostReading ;
+  ex:supportsCognitiveStrategy ex:Cog_SummarizeSynthesize ;
+  ex:fitsTextType ex:TextType_Impression, ex:TextType_Claim .
+
+ex:RS_CharacterChart
+  ex:usedInStage ex:Stage_DuringReading, ex:Stage_PostReading ;
+  ex:supportsCognitiveStrategy ex:Cog_CheckSpecific, ex:Cog_InferPredict ;
+  ex:fitsTextStructure ex:Struct_Narrative .
+
+ex:RS_Skimming
+  ex:usedInStage ex:Stage_PreReading ;
+  ex:supportsCognitiveStrategy ex:Cog_ClearPurpose, ex:Cog_CheckSpecific .
+
+ex:RS_Scanning
+  ex:usedInStage ex:Stage_DuringReading ;
+  ex:supportsCognitiveStrategy ex:Cog_CheckSpecific .

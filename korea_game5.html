@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <title>문학나라 모험 🎈</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Comic Sans MS", "맑은 고딕";
+      background: linear-gradient(#fff3e0, #e1f5fe);
+    }
+
+    #game {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    #header {
+      text-align: center;
+      font-size: 32px;
+      margin-bottom: 10px;
+      color: #ff6f61;
+    }
+
+    #scene {
+      background: white;
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      min-height: 400px;
+    }
+
+    #character {
+      font-size: 80px;
+      text-align: center;
+    }
+
+    .speech {
+      background: #fff8e1;
+      border-radius: 25px;
+      padding: 15px;
+      margin: 15px 0;
+      font-size: 20px;
+    }
+
+    .choice {
+      background: #ffb74d;
+      color: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 20px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .choice:hover {
+      background: #ffa726;
+    }
+
+    #result {
+      font-size: 22px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    #charSelect {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 30px;
+    }
+
+    .charCard {
+      cursor: pointer;
+      text-align: center;
+      padding: 15px;
+      border-radius: 20px;
+      background: #ffecb3;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+      transition: 0.3s;
+    }
+
+    .charCard:hover {
+      background: #ffe082;
+      transform: scale(1.05);
+    }
+
+    .charEmoji {
+      font-size: 60px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="game">
+    <div style="margin-bottom: 10px;"><a href="index5.html"
+        style="text-decoration:none; font-size:1.2rem; background:#eee; padding:5px 10px; border-radius:10px;">🔙
+        뒤로가기</a></div>
+    <div id="header">🎈 문학나라 모험 🎈</div>
+    <div id="scene"></div>
+  </div>
+
+  <script>
+    let stage = -1; // -1 = 캐릭터 선택
+    let playerChar = "🧚‍♀️";
+
+    const chars = [
+      { name: "토끼", emoji: "🐰" },
+      { name: "고양이", emoji: "🐱" },
+      { name: "작은 용", emoji: "🐉" }
+    ];
+
+    const stages = [
+      {
+        text: "안녕! 나는 이야기 요정이야! 문학나라를 구하러 왔구나!",
+        question: "문학은 우리에게 왜 필요할까?",
+        answers: [
+          { text: "삶과 마음을 이해하게 해줘 🌟", correct: true },
+          { text: "외우기 힘들게 해 😅", correct: false }
+        ]
+      },
+      {
+        text: "문학 마을에 도착했어! 여기에는 시, 소설, 희곡이 살아 있어요!",
+        question: "운율과 짧은 표현이 많은 갈래는?",
+        answers: [
+          { text: "시 ✨", correct: true },
+          { text: "설명문 📄", correct: false }
+        ]
+      },
+      {
+        text: "한국 문학 시간 여행길! 고전에서 현대까지!",
+        question: "가장 오래된 문학 형태는?",
+        answers: [
+          { text: "입으로 전해진 이야기 📖", correct: true },
+          { text: "게임 시나리오 🎮", correct: false }
+        ]
+      },
+      {
+        text: "시간의 성! 여기서 문학과 역사를 배워요 ⏳",
+        question: "문학과 역사는 어떤 관계일까?",
+        answers: [
+          { text: "서로 영향을 주고받아 🔄", correct: true },
+          { text: "아무 관련 없어 ❌", correct: false }
+        ]
+      },
+      {
+        text: "세계의 다리에 도착! 외국 문학과 비교해보자 🌍",
+        question: "다른 나라 작품과 비교하면 알 수 있는 것은?",
+        answers: [
+          { text: "공통점과 차이점 🎯", correct: true },
+          { text: "페이지 수 📑", correct: false }
+        ]
+      },
+      {
+        text: "형식의 탑! 내용과 형식은 같이 의미를 만들어요 🎨",
+        question: "내용과 형식의 관계는?",
+        answers: [
+          { text: "서로 함께 의미를 만들어 💡", correct: true },
+          { text: "형식은 중요하지 않아 😐", correct: false }
+        ]
+      },
+      {
+        text: "비평가의 숲! 작품을 자기 생각으로 해석해보자 📝",
+        question: "작품을 자기 생각으로 말하는 것은?",
+        answers: [
+          { text: "비평하기 🖌️", correct: true },
+          { text: "그냥 외우기 📚", correct: false }
+        ]
+      },
+      {
+        text: "창작의 샘! 이야기를 새롭게 만들어봐 ✨",
+        question: "이야기를 새롭게 바꾸는 활동은?",
+        answers: [
+          { text: "창작하기 🎨", correct: true },
+          { text: "베끼기 ❌", correct: false }
+        ]
+      },
+      {
+        text: "미디어 광장! 책이 영화나 게임으로 변신 🎬",
+        question: "책이 영화가 되면 무엇이 달라질까?",
+        answers: [
+          { text: "표현 방법과 느낌 🎥", correct: true },
+          { text: "이야기의 주제 📖", correct: false }
+        ]
+      },
+      {
+        text: "마지막 단계! 문학을 통해 우리가 할 수 있는 것은? 🌈",
+        question: "문학을 통해 무엇을 할 수 있을까?",
+        answers: [
+          { text: "나와 다른 사람을 이해하기 💖", correct: true },
+          { text: "점수만 올리기 🏅", correct: false }
+        ]
+      }
+    ];
+
+    function render() {
+      const scene = document.getElementById("scene");
+
+      if (stage === -1) {
+        // 캐릭터 선택 화면
+        let html = "<div class='speech'>먼저 너의 캐릭터를 골라봐! 🐰🐱🐉</div><div id='charSelect'>";
+        chars.forEach((c, i) => {
+          html += `<div class='charCard' onclick='chooseChar(${i})'>
+                <div class='charEmoji'>${c.emoji}</div>
+                <div>${c.name}</div>
+              </div>`;
+        });
+        html += "</div>";
+        scene.innerHTML = html;
+      } else if (stage < stages.length) {
+        const s = stages[stage];
+        let html = `
+      <div id="character">${playerChar}</div>
+      <div class="speech">${s.text}</div>
+      <div class="speech"><b>문제!</b><br>${s.question}</div>
+    `;
+        s.answers.forEach((a, i) => {
+          html += `<div class="choice" onclick="check(${i})">${a.text}</div>`;
+        });
+        html += `<div id="result"></div>`;
+        scene.innerHTML = html;
+      } else {
+        // 게임 끝
+        scene.innerHTML = `
+      <div id="character">🏆</div>
+      <div class="speech">축하해! 문학나라를 모두 되살렸어! 🎉</div>
+      <div class="speech">너는 이제 <b>문학 용사</b>야!</div>
+    `;
+      }
+    }
+
+    function chooseChar(i) {
+      playerChar = chars[i].emoji;
+      stage = 0;
+      render();
+    }
+
+    function check(i) {
+      const s = stages[stage];
+      const result = document.getElementById("result");
+      const answer = s.answers[i];
+      if (answer.correct) {
+        result.innerHTML = "🎉 정답이야! 다음으로 가자!";
+        setTimeout(() => {
+          stage++;
+          render();
+        }, 1000);
+      } else {
+        result.innerHTML = "❌ 아쉽다! 다시 생각해봐!";
+      }
+    }
+
+    render();
+  </script>
+
+</body>
+
+</html>

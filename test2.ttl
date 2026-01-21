@@ -1,0 +1,211 @@
+﻿@prefix : <http://example.org/ai-reading-instruction#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# Ontology
+#################################################################
+
+:AIReadingInstructionOntology rdf:type owl:Ontology ;
+    rdfs:label "독서전략 기반 가네 수업지도안 생성 온톨로지"@ko .
+
+#################################################################
+# Core Classes
+#################################################################
+
+:ReadingStrategy rdf:type owl:Class ;
+    rdfs:label "독서전략"@ko .
+
+:StrategyCategory rdf:type owl:Class ;
+    rdfs:label "독서전략 범주"@ko .
+
+:InstructionalEvent rdf:type owl:Class ;
+    rdfs:label "가네의 수업 사태"@ko .
+
+:CognitiveProcess rdf:type owl:Class ;
+    rdfs:label "인지 과정"@ko .
+
+:LessonPlan rdf:type owl:Class ;
+    rdfs:label "수업지도안"@ko .
+
+:InstructionalModel rdf:type owl:Class ;
+    rdfs:label "교수설계 모형"@ko .
+
+:PromptTemplate rdf:type owl:Class ;
+    rdfs:label "GPT 프롬프트 템플릿"@ko .
+
+#################################################################
+# Strategy Categories
+#################################################################
+
+:CognitiveStrategy rdf:type :StrategyCategory ;
+    rdfs:label "인지전략"@ko .
+
+:TextStructure rdf:type :StrategyCategory ;
+    rdfs:label "텍스트 구조"@ko .
+
+:ReadingProcess rdf:type :StrategyCategory ;
+    rdfs:label "독서 과정"@ko .
+
+:TextType rdf:type :StrategyCategory ;
+    rdfs:label "텍스트 유형"@ko .
+
+:StrategyTechnique rdf:type :StrategyCategory ;
+    rdfs:label "독서전략 기법"@ko .
+
+#################################################################
+# Object Properties (핵심 연결부)
+#################################################################
+
+:hasCategory rdf:type owl:ObjectProperty ;
+    rdfs:domain :ReadingStrategy ;
+    rdfs:range :StrategyCategory ;
+    rdfs:label "전략 범주"@ko .
+
+:inducesCognitiveProcess rdf:type owl:ObjectProperty ;
+    rdfs:domain :InstructionalEvent ;
+    rdfs:range :CognitiveProcess ;
+    rdfs:label "유발 인지 과정"@ko .
+
+:appliesReadingStrategy rdf:type owl:ObjectProperty ;
+    rdfs:domain :LessonPlan ;
+    rdfs:range :ReadingStrategy ;
+    rdfs:label "적용 독서전략"@ko .
+
+:usesInstructionalModel rdf:type owl:ObjectProperty ;
+    rdfs:domain :LessonPlan ;
+    rdfs:range :InstructionalModel ;
+    rdfs:label "사용 교수설계 모형"@ko .
+
+:generatedByPrompt rdf:type owl:ObjectProperty ;
+    rdfs:domain :LessonPlan ;
+    rdfs:range :PromptTemplate ;
+    rdfs:label "생성 프롬프트"@ko .
+
+#################################################################
+# Instructional Model
+#################################################################
+
+:GagneModel rdf:type :InstructionalModel ;
+    rdfs:label "가네의 9가지 수업 사태"@ko .
+
+#################################################################
+# Gagné’s Nine Instructional Events
+#################################################################
+
+:GainAttention rdf:type :InstructionalEvent ;
+    rdfs:label "주의 획득"@ko ;
+    :inducesCognitiveProcess :Attention .
+
+:InformObjectives rdf:type :InstructionalEvent ;
+    rdfs:label "학습 목표 제시"@ko ;
+    :inducesCognitiveProcess :Expectation .
+
+:StimulateRecall rdf:type :InstructionalEvent ;
+    rdfs:label "선수학습 회상"@ko ;
+    :inducesCognitiveProcess :Retrieval .
+
+:PresentStimulus rdf:type :InstructionalEvent ;
+    rdfs:label "자극 제시"@ko ;
+    :inducesCognitiveProcess :SelectivePerception .
+
+:ProvideGuidance rdf:type :InstructionalEvent ;
+    rdfs:label "학습 안내 제공"@ko ;
+    :inducesCognitiveProcess :Encoding .
+
+:ElicitPerformance rdf:type :InstructionalEvent ;
+    rdfs:label "수행 유도"@ko ;
+    :inducesCognitiveProcess :Performance .
+
+:ProvideFeedback rdf:type :InstructionalEvent ;
+    rdfs:label "피드백 제공"@ko ;
+    :inducesCognitiveProcess :Reinforcement .
+
+:AssessPerformance rdf:type :InstructionalEvent ;
+    rdfs:label "수행 평가"@ko ;
+    :inducesCognitiveProcess :Assessment .
+
+:EnhanceRetentionTransfer rdf:type :InstructionalEvent ;
+    rdfs:label "파지 및 전이 증진"@ko ;
+    :inducesCognitiveProcess :Transfer .
+
+#################################################################
+# Cognitive Processes
+#################################################################
+
+:Attention rdf:type :CognitiveProcess .
+:Expectation rdf:type :CognitiveProcess .
+:Retrieval rdf:type :CognitiveProcess .
+:SelectivePerception rdf:type :CognitiveProcess .
+:Encoding rdf:type :CognitiveProcess .
+:Performance rdf:type :CognitiveProcess .
+:Reinforcement rdf:type :CognitiveProcess .
+:Assessment rdf:type :CognitiveProcess .
+:Transfer rdf:type :CognitiveProcess .
+
+#################################################################
+# Reading Strategy Techniques (Checklist 1–14)
+#################################################################
+
+:PredictiveReading rdf:type :ReadingStrategy ;
+    rdfs:label "예측하며 읽기"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:Brainstorming rdf:type :ReadingStrategy ;
+    rdfs:label "브레인스토밍"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:SQ3R rdf:type :ReadingStrategy ;
+    rdfs:label "SQ3R"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:MindMap rdf:type :ReadingStrategy ;
+    rdfs:label "마인드맵"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:KWL rdf:type :ReadingStrategy ;
+    rdfs:label "KWL"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:GraphicOrganizer rdf:type :ReadingStrategy ;
+    rdfs:label "그래픽 조직자"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:QAR rdf:type :ReadingStrategy ;
+    rdfs:label "QAR"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:StoryMap rdf:type :ReadingStrategy ;
+    rdfs:label "이야기 지도"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:ThinkAloud rdf:type :ReadingStrategy ;
+    rdfs:label "생각 말하기"@ko ;
+    :hasCategory :StrategyTechnique .
+
+:CollaborativeReading rdf:type :ReadingStrategy ;
+    rdfs:label "협력 읽기"@ko ;
+    :hasCategory :StrategyTechnique .
+
+#################################################################
+# Prompt Template (GPT 연결 핵심)
+#################################################################
+
+:GagneLessonPrompt rdf:type :PromptTemplate ;
+    rdfs:label "가네 수업지도안 생성 GPT 프롬프트"@ko ;
+    rdfs:comment """
+너는 교육공학 전문가이다.
+선택된 독서전략을 활용하여
+가네의 9가지 수업 사태에 따른
+중학교 독서 수업 지도안을 작성하라.
+
+각 단계마다:
+- 교사 활동
+- 학습자 활동
+- 적용된 독서전략
+을 명시하라.
+"""@ko .
+
+

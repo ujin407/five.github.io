@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>역사 탐구 기록장</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&family=Do+Hyeon&display=swap');
+
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #EFEBE9;
+            /* Old paper feel */
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #5D4037;
+            margin-bottom: 20px;
+            font-family: 'Do Hyeon', sans-serif;
+            font-size: 2.2em;
+            text-shadow: 2px 2px #fff;
+        }
+
+        .subtitle {
+            color: #8D6E63;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            width: 100%;
+            margin-bottom: 30px;
+            border: 4px solid #D7CCC8;
+            display: none;
+            /* Hidden by default */
+            text-align: center;
+        }
+
+        .container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: #E65100;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background-color: #FF7043;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-family: 'Jua', sans-serif;
+            margin-top: 20px;
+            transition: 0.3s;
+            box-shadow: 0 4px #D84315;
+        }
+
+        .btn:hover {
+            background-color: #F4511E;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        /* Step 1: Keywords */
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .word-card {
+            background-color: #FFF3E0;
+            border: 2px solid #FFCC80;
+            padding: 10px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: 0.2s;
+            color: #5D4037;
+        }
+
+        .word-card:hover {
+            transform: scale(1.05);
+        }
+
+        .word-card.selected {
+            background-color: #FF9800;
+            color: white;
+            border-color: #EF6C00;
+        }
+
+        /* Step 2: Order Events */
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        .event-card {
+            background-color: #E1F5FE;
+            border: 2px solid #81D4FA;
+            padding: 15px;
+            width: 80%;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .event-card.picked {
+            background-color: #B39DDB;
+            color: white;
+            border-color: #7E57C2;
+        }
+
+        .order-badge {
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            background: #FF5722;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .event-card.picked .order-badge {
+            display: flex;
+        }
+
+        /* Step 3: Result */
+        #notebook-paper {
+            background-color: #FFF9C4;
+            padding: 20px;
+            border: 1px solid #FBC02D;
+            border-radius: 5px;
+            text-align: left;
+            line-height: 1.8;
+            font-size: 1.2em;
+            margin-top: 20px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div style="width: 100%; max-width: 700px; text-align: left; margin-bottom: 10px;">
+        <a href="index5.html"
+            style="text-decoration:none; font-size:1.2rem; background:#D7CCC8; padding:5px 10px; border-radius:10px; color: white;">🔙
+            뒤로가기</a>
+    </div>
+    <h1>📜 꼬마 역사학자의 기록장</h1>
+    <div class="subtitle">역사 탐험을 마치고 기록을 남겨보아요!</div>
+
+    <!-- Step 1 -->
+    <div class="container active" id="step1">
+        <h2>1단계: 역사 보따리 챙기기</h2>
+        <p>오늘 배운 내용과 관련된 단어 <strong>3개</strong>를 골라주세요.</p>
+        <div class="keywords" id="keyword-container"></div>
+        <button class="btn" onclick="checkStep1()">가방 싸기 완료! 🎒</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="container" id="step2">
+        <h2>2단계: 시간 순서 맞추기</h2>
+        <p>사건이 일어난 <strong>순서대로</strong> 카드를 눌러보세요.</p>
+        <div class="event-list" id="event-container"></div>
+        <button class="btn" onclick="resetOrder()" style="background:#90A4AE; font-size:1em; padding:8px 15px;">🔄 다시
+            하기</button>
+        <br>
+        <button class="btn" onclick="checkStep2()">순서 정리 끝! ⏱️</button>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="container" id="step3">
+        <h2>🏆 역사 기록 완성!</h2>
+        <p>훌륭해요! 여러분이 정리한 역사가 기록되었어요.</p>
+
+        <div id="notebook-paper">
+            <strong>[오늘의 역사 기록]</strong> <br><br>
+            우리는 오늘 <span id="final-keywords" style="color:#d81b60; font-weight:bold;"></span>에 대해 배웠습니다.<br>
+            역사의 흐름은 다음과 같습니다:<br>
+            1. <span id="history-1"></span><br>
+            2. <span id="history-2"></span><br>
+            3. <span id="history-3"></span><br><br>
+            참 재미있는 역사 탐험이었다!
+        </div>
+
+        <button class="btn" onclick="location.reload()">처음으로 돌아가기</button>
+    </div>
+
+    <script>
+        // Data
+        const wordsObj = [
+            { text: "비단길", correct: true },
+            { text: "스마트폰", correct: false },
+            { text: "낙타", correct: true },
+            { text: "비행기", correct: false },
+            { text: "무역", correct: true },
+            { text: "컴퓨터", correct: false }
+        ];
+
+        const eventsObj = [
+            { id: 1, text: "장건이 서역으로 떠났어요." },
+            { id: 2, text: "동양과 서양을 잇는 길이 생겼어요." },
+            { id: 3, text: "서역의 물건들이 중국으로 들어왔어요." } // Real order: 1 -> 2 -> 3
+        ];
+
+        let selectedKeywords = [];
+        let selectedEvents = []; // User's clicked order
+
+        // Init Step 1
+        const keywordContainer = document.getElementById('keyword-container');
+        wordsObj.sort(() => Math.random() - 0.5); // Shuffle
+
+        wordsObj.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'word-card';
+            div.innerText = item.text;
+            div.dataset.correct = item.correct;
+            div.onclick = () => {
+                div.classList.toggle('selected');
+                if (div.classList.contains('selected')) {
+                    selectedKeywords.push(item);
+                } else {
+                    selectedKeywords = selectedKeywords.filter(k => k.text !== item.text);
+                }
+            };
+            keywordContainer.appendChild(div);
+        });
+
+        function checkStep1() {
+            // Validation: Must select exactly 3 correct words? 
+            // Let's be lenient: Just select 3 words.
+            const pickedEls = document.querySelectorAll('.word-card.selected');
+            if (pickedEls.length !== 3) {
+                alert("단어 3개를 골라주세요!");
+                return;
+            }
+
+            // Check correctness
+            let correctCount = 0;
+            pickedEls.forEach(el => {
+                if (el.dataset.correct === "true") correctCount++;
+            });
+
+            if (correctCount < 3) {
+                alert("어라? 옛날에는 없었던 물건이 섞여 있어요! 😅\n(스마트폰, 비행기, 컴퓨터는 옛날에 없었대요)");
+                return;
+            }
+
+            // Proceed
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            initStep2();
+        }
+
+        // Init Step 2
+        function initStep2() {
+            const eventContainer = document.getElementById('event-container');
+            eventContainer.innerHTML = "";
+            selectedEvents = []; // Reset
+
+            // Shuffle display
+            let shuffledEvents = [...eventsObj].sort(() => Math.random() - 0.5);
+
+            shuffledEvents.forEach(evt => {
+                const div = document.createElement('div');
+                div.className = 'event-card';
+                div.innerText = evt.text;
+                div.dataset.id = evt.id;
+
+                const badge = document.createElement('div');
+                badge.className = 'order-badge';
+                div.appendChild(badge);
+
+                div.onclick = () => {
+                    if (div.classList.contains('picked')) return; // already picked
+
+                    div.classList.add('picked');
+                    selectedEvents.push(evt);
+                    badge.innerText = selectedEvents.length;
+                };
+                eventContainer.appendChild(div);
+            });
+        }
+
+        function resetOrder() {
+            initStep2();
+        }
+
+        function checkStep2() {
+            if (selectedEvents.length < 3) {
+                alert("3가지 사건을 모두 순서대로 눌러주세요.");
+                return;
+            }
+
+            // Check Order: 1 -> 2 -> 3
+            if (selectedEvents[0].id === 1 && selectedEvents[1].id === 2 && selectedEvents[2].id === 3) {
+                // Success
+                showFinal();
+            } else {
+                alert("순서가 조금 이상해요.\n장건이 먼저 떠나야 길이 생기겠죠? 다시 생각해보세요! 🤔");
+                resetOrder();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+
+            // Fill Data
+            const keywordText = selectedKeywords.map(k => k.text).join(", ");
+            document.getElementById('final-keywords').innerText = keywordText;
+
+            document.getElementById('history-1').innerText = selectedEvents[0].text;
+            document.getElementById('history-2').innerText = selectedEvents[1].text;
+            document.getElementById('history-3').innerText = selectedEvents[2].text;
+        }
+
+    </script>
+
+</body>
+
+</html>

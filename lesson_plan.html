@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아기자기 독서 수업지도안 만들기 (with GPT)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Jua&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style2.css">
+</head>
+
+<body>
+    <div class="main-container">
+        <header class="main-header">
+            <div style="text-align: left; position: absolute; top: 20px; left: 20px;">
+                <a href="index.html"
+                    style="font-size: 1.2rem; background: #fff; padding: 10px 20px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-decoration: none; color: #555;">🏠
+                    홈으로</a>
+            </div>
+            <h1>📚 몽글몽글 독서 수업지도안 만들기 💕</h1>
+            <p>원하는 내용을 콕콕 찍어 GPT에게 부탁해보세요!</p>
+        </header>
+
+        <main class="content-wrapper">
+            <section class="input-section card">
+                <h2>📝 수업 설계 레시피</h2>
+                <form id="lessonForm">
+                    <!-- Basic Info -->
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="bookTitle">읽을 책</label>
+                            <input type="text" id="bookTitle" placeholder="예: 구름빵">
+                        </div>
+                        <div class="form-group">
+                            <label for="targetGrade">대상 학년</label>
+                            <select id="targetGrade">
+                                <option value="1학년">1학년</option>
+                                <option value="2학년">2학년</option>
+                                <option value="3학년">3학년</option>
+                                <option value="4학년">4학년</option>
+                                <option value="5학년">5학년</option>
+                                <option value="6학년">6학년</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="objectives">학습 목표</label>
+                        <input type="text" id="objectives" placeholder="예: 인물의 마음을 짐작하며 읽을 수 있다.">
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- 1. Text Type -->
+                    <h3>1. 텍스트(글)의 종류</h3>
+                    <div class="selection-grid" id="textTypeGrid">
+                        <label class="select-card">
+                            <input type="radio" name="textType" value="사실 (Non-fiction)" checked>
+                            <div class="card-content">
+                                <span class="icon">🔍</span>
+                                <span>사실</span>
+                            </div>
+                        </label>
+                        <label class="select-card">
+                            <input type="radio" name="textType" value="주장 (Persuasive)">
+                            <div class="card-content">
+                                <span class="icon">📢</span>
+                                <span>주장</span>
+                            </div>
+                        </label>
+                        <label class="select-card">
+                            <input type="radio" name="textType" value="감상 (Appreciation)">
+                            <div class="card-content">
+                                <span class="icon">💖</span>
+                                <span>감상</span>
+                            </div>
+                        </label>
+                        <label class="select-card">
+                            <input type="radio" name="textType" value="친교 (Social)">
+                            <div class="card-content">
+                                <span class="icon">💌</span>
+                                <span>친교</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- 2. Text Structure -->
+                    <h3>2. 텍스트(글)의 구조</h3>
+                    <div class="selection-grid small-grid" id="textStructureGrid">
+                        <label class="select-pill">
+                            <input type="radio" name="textStructure" value="서사 (Narrative)" checked>
+                            <span>📖 서사</span>
+                        </label>
+                        <label class="select-pill">
+                            <input type="radio" name="textStructure" value="원인/결과 (Cause/Effect)">
+                            <span>💡 원인/결과</span>
+                        </label>
+                        <label class="select-pill">
+                            <input type="radio" name="textStructure" value="개념/설명 (Concept/Description)">
+                            <span>🧠 개념/설명</span>
+                        </label>
+                        <label class="select-pill">
+                            <input type="radio" name="textStructure" value="행동/결과 (Action/Result)">
+                            <span>🏃 행동/결과</span>
+                        </label>
+                        <label class="select-pill">
+                            <input type="radio" name="textStructure" value="문제/해결 (Problem/Solution)">
+                            <span>🧩 문제/해결</span>
+                        </label>
+                        <label class="select-pill">
+                            <input type="radio" name="textStructure" value="주장/근거 (Argument/Evidence)">
+                            <span>⚖️ 주장/근거</span>
+                        </label>
+                        <label class="select-pill">
+                            <input type="radio" name="textStructure" value="비교/대조 (Compare/Contrast)">
+                            <span>🆚 비교/대조</span>
+                        </label>
+                        <label class="select-pill">
+                            <input type="radio" name="textStructure" value="분류/구분 (Classification/Division)">
+                            <span>📂 분류/구분</span>
+                        </label>
+                    </div>
+
+                    <!-- 3. Reading Strategy (Previously Cognitive Strategy) -->
+                    <h3>3. 독서전략 (Reading Strategies)</h3>
+                    <div class="checkbox-group strategy-grid">
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="예측안내하기">
+                            <span>① 예측안내하기</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="브레인스토밍">
+                            <span>② 브레인스토밍</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="SQ3R">
+                            <span>③ SQ3R</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="마인드맵">
+                            <span>④ 마인드맵</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="캐릭터 차트">
+                            <span>⑤ 캐릭터 차트</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="앙케이트/질문표">
+                            <span>⑥ 앙케이트/질문표</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="KWL">
+                            <span>⑦ KWL</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="요약기법">
+                            <span>⑧ 요약기법</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="그래픽조직자">
+                            <span>⑨ 그래픽조직자</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="QAR">
+                            <span>⑩ QAR</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="이야기지도">
+                            <span>⑪ 이야기지도</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="생각 말하기">
+                            <span>⑫ 생각 말하기</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="건너뛰며 읽기">
+                            <span>⑬ 건너뛰며 읽기</span>
+                        </label>
+                        <label class="strategy-card">
+                            <input type="checkbox" name="strategy" value="훑어 읽기">
+                            <span>⑭ 훑어 읽기</span>
+                        </label>
+                    </div>
+
+                    <!-- . Reading Process (Cognitive Strategies Phase) -->
+                    <h3>4. 독서의 과정 (Reading Process) & 인지전략</h3>
+
+                    <div class="process-group">
+                        <h4>🌱 독서 전 (Pre-reading)</h4>
+                        <div class="checkbox-group strategy-grid">
+                            <label class="process-card">
+                                <input type="checkbox" name="process_pre" value="독서목적 명료화">
+                                <span>독서목적 명료화</span>
+                            </label>
+                            <label class="process-card">
+                                <input type="checkbox" name="process_pre" value="사전지식활성화">
+                                <span>사전지식 활성화</span>
+                            </label>
+                            <label class="process-card">
+                                <input type="checkbox" name="process_pre" value="질의형성">
+                                <span>질의 형성</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="process-group">
+                        <h4>🌳 독서 중 (During-reading)</h4>
+                        <div class="checkbox-group strategy-grid">
+                            <label class="process-card">
+                                <input type="checkbox" name="process_during" value="추론/예측">
+                                <span>추론/예측</span>
+                            </label>
+                            <label class="process-card">
+                                <input type="checkbox" name="process_during" value="모니터링">
+                                <span>모니터링</span>
+                            </label>
+                            <label class="process-card">
+                                <input type="checkbox" name="process_during" value="특정정보확인">
+                                <span>특정 정보 확인</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="process-group">
+                        <h4>🍂 독서 후 (Post-reading)</h4>
+                        <div class="checkbox-group strategy-grid">
+                            <label class="process-card">
+                                <input type="checkbox" name="process_post" value="요약/종합">
+                                <span>요약/종합</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="extraNotes">추가 요청사항</label>
+                        <textarea id="extraNotes" rows="2" placeholder="예: 협동 학습 위주로 구성해줘."></textarea>
+                    </div>
+
+                    <button type="button" id="generateBtn" class="btn-primary">✨ GPT 프롬프트 생성하기 ✨</button>
+                </form>
+            </section>
+
+            <section class="preview-section">
+                <!-- Prompt Display Area -->
+                <div id="promptCard" class="lesson-card hidden">
+                    <div class="card-header">
+                        <h2>🤖 프롬프트 생성 완료!</h2>
+                    </div>
+
+                    <div class="card-body">
+                        <p class="instruction-text">아래 내용을 복사해서 ChatGPT에 붙여넣기 하세요!</p>
+                        <textarea id="generatedPrompt" readonly></textarea>
+                    </div>
+                    <div class="card-footer">
+                        <button id="copyAndGoBtn" class="btn-secondary">
+                            📋 복사하고 GPT로 이동하기 🚀
+                        </button>
+                    </div>
+                </div>
+
+                <div id="emptyState" class="empty-state">
+                    <p>왼쪽에서 조건을 선택하면<br>GPT에게 보낼 주문서가 만들어져요! 👇</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>

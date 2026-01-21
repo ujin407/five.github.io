@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초등 기후 탐험대 - 매칭 게임</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+        :root {
+            --soft-blue: #a2d2ff;
+            --soft-pink: #ffafcc;
+            --soft-yellow: #ffecb3;
+            --soft-green: #b9fbc0;
+            --text-color: #5d5d5d;
+        }
+
+        body {
+            background-color: #fdfcf0;
+            font-family: 'Jua', sans-serif;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #ff85a1;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 0px white;
+            margin-bottom: 10px;
+        }
+
+        .mission-box {
+            background: white;
+            border: 4px dashed var(--soft-blue);
+            padding: 15px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 900px;
+        }
+
+        .card {
+            width: 180px;
+            height: 110px;
+            background: #ffffff;
+            border: 3px solid #eee;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            padding: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 0px #ddd;
+            user-select: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 11px 0px #ddd;
+        }
+
+        .card.selected {
+            background-color: var(--soft-yellow);
+            border-color: #ffcc33;
+            transform: scale(1.05);
+        }
+
+        .card.matched {
+            background-color: var(--soft-green);
+            border-color: #76e883;
+            color: #2e7d32;
+            box-shadow: none;
+            transform: scale(0.9);
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .card.wrong {
+            background-color: var(--soft-pink);
+            border-color: #ff85a1;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        #message {
+            margin-top: 30px;
+            font-size: 1.5rem;
+            height: 2rem;
+            color: #ff6b6b;
+        }
+
+        .refresh-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            background-color: var(--soft-blue);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Jua', sans-serif;
+            box-shadow: 0 5px 0px #7ab6eb;
+        }
+
+        .refresh-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0px #7ab6eb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .bg-cause {
+            background-color: #ff9f43;
+        }
+
+        .bg-effect {
+            background-color: #48dbfb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div style="width: 100%; max-width: 900px; text-align: left; margin-bottom: 10px;">
+        <a href="index5.html"
+            style="text-decoration:none; font-size:1.2rem; background:#eee; padding:5px 10px; border-radius:10px;">🔙
+            뒤로가기</a>
+    </div>
+    <h1>🌿 지구 지키기 매칭 탐험 🌍</h1>
+
+    <div class="mission-box">
+        <strong>[오늘의 미션]</strong><br>
+        사람들의 활동(원인)과 그로 인해 일어난 지구의 아픔(현상)을 짝지어주세요!
+    </div>
+
+    <div class="game-board" id="board"></div>
+
+    <div id="message">카드를 골라 짝을 맞춰봐요!</div>
+
+    <button class="refresh-btn" onclick="startGame()">다시 시작하기</button>
+
+    <script>
+        const cardsData = [
+            { id: 1, text: "석탄·석유 많이 쓰기", type: "원인" },
+            { id: 1, text: "지구 온도가 쑥쑥 올라가요", type: "현상" },
+            { id: 2, text: "나무를 많이 베어내요", type: "원인" },
+            { id: 2, text: "공기가 깨끗해지지 못해요", type: "현상" },
+            { id: 3, text: "일회용품을 너무 많이 써요", type: "원인" },
+            { id: 3, text: "쓰레기 태울 때 나쁜 연기가 나요", type: "현상" },
+            { id: 4, text: "가축을 너무 많이 길러요", type: "원인" },
+            { id: 4, text: "방구(메탄가스)가 지구를 덥게 해요", type: "현상" },
+            { id: 5, text: "에어컨을 너무 세게 틀어요", type: "원인" },
+            { id: 5, text: "지구가 점점 더워져요", type: "현상" },
+            { id: 6, text: "가까운 거리도 차를 타요", type: "원인" },
+            { id: 6, text: "매연 때문에 지구가 아파요", type: "현상" }
+        ];
+
+        let selectedCards = [];
+        let matchedPairs = 0;
+
+        function startGame() {
+            const board = document.getElementById('board');
+            const message = document.getElementById('message');
+            board.innerHTML = '';
+            message.innerText = "카드를 골라 짝을 맞춰봐요!";
+            message.style.color = "#ff6b6b";
+            matchedPairs = 0;
+            selectedCards = [];
+
+            // 카드 섞기
+            const shuffled = [...cardsData].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<div><span class="badge ${item.type === '원인' ? 'bg-cause' : 'bg-effect'}">${item.type}</span><br>${item.text}</div>`;
+                card.dataset.id = item.id;
+                card.dataset.type = item.type;
+                card.onclick = () => clickCard(card);
+                board.appendChild(card);
+            });
+        }
+
+        function clickCard(card) {
+            if (card.classList.contains('matched') || selectedCards.includes(card) || selectedCards.length >= 2) return;
+
+            card.classList.add('selected');
+            selectedCards.push(card);
+
+            if (selectedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = selectedCards;
+            const isMatch = (c1.dataset.id === c2.dataset.id && c1.dataset.type !== c2.dataset.type);
+
+            if (isMatch) {
+                setTimeout(() => {
+                    c1.classList.replace('selected', 'matched');
+                    c2.classList.replace('selected', 'matched');
+                    matchedPairs++;
+                    document.getElementById('message').innerText = "와우! 정답이에요! 👏";
+                    document.getElementById('message').style.color = "#2e7d32";
+                    selectedCards = [];
+
+                    if (matchedPairs === cardsData.length / 2) {
+                        document.getElementById('message').innerText = "🎉 대단해요! 지구 박사님 탄생! 🎉";
+                    }
+                }, 500);
+            } else {
+                c1.classList.add('wrong');
+                c2.classList.add('wrong');
+                document.getElementById('message').innerText = "아이쿠, 다시 한번 생각해볼까요? 🤔";
+                document.getElementById('message').style.color = "#ff85a1";
+
+                setTimeout(() => {
+                    c1.classList.remove('selected', 'wrong');
+                    c2.classList.remove('selected', 'wrong');
+                    selectedCards = [];
+                }, 1000);
+            }
+        }
+
+        startGame();
+    </script>
+</body>
+
+</html>

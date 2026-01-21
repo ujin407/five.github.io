@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>역사 용어 낱말 찾기</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&family=Do+Hyeon&display=swap');
+
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #FFF8E1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        h1 {
+            color: #5D4037;
+            font-family: 'Do Hyeon', sans-serif;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #FFCC80;
+        }
+
+        .description {
+            font-size: 1.2em;
+            color: #795548;
+            margin-bottom: 20px;
+            text-align: center;
+            background: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #game-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            max-width: 800px;
+            width: 100%;
+            align-items: flex-start;
+        }
+
+        #grid-container {
+            background: #8D6E63;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+            touch-action: none;
+        }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(6, 50px);
+            grid-template-rows: repeat(6, 50px);
+            gap: 5px;
+        }
+
+        .cell {
+            width: 50px;
+            height: 50px;
+            background-color: #FFECB3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4em;
+            cursor: pointer;
+            border-radius: 8px;
+            color: #3E2723;
+            transition: transform 0.1s, background-color 0.3s;
+        }
+
+        .cell.selected {
+            background-color: #FF7043;
+            /* Temporary drag color */
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .cell.found {
+            color: white;
+            font-weight: bold;
+            animation: bounce 0.5s;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        #quiz-list {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid #D7CCC8;
+        }
+
+        .quiz-item {
+            background: #FAFAFA;
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 8px solid #BDBDBD;
+            /* Thicker border for color code */
+            transition: 0.3s;
+        }
+
+        .quiz-item.solved .question {
+            color: #424242;
+            font-weight: bold;
+        }
+
+        .quiz-item.solved .answer-reveal {
+            display: block;
+        }
+
+        .question {
+            font-size: 1.1em;
+            word-break: keep-all;
+        }
+
+        .answer-reveal {
+            display: none;
+            font-weight: bold;
+            margin-top: 5px;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div style="width: 100%; max-width: 800px; text-align: left; margin-bottom: 5px;">
+        <a href="index5.html"
+            style="text-decoration:none; font-size:1.2rem; background:#FFCC80; padding:5px 10px; border-radius:10px; color: #5D4037;">🔙
+            뒤로가기</a>
+    </div>
+    <h1>📜 역사 낱말 찾기</h1>
+    <div class="description">
+        각 단어마다 <strong>색깔</strong>이 달라요! 5개의 무지개 역사를 완성해보세요.
+    </div>
+
+    <div id="game-container">
+        <div id="grid-container">
+            <div id="grid"></div>
+        </div>
+
+        <div id="quiz-list">
+            <!-- Quizzes injected here -->
+        </div>
+    </div>
+
+    <script>
+        // 5개의 핵심 단어와 고유 색상(Color Coding)
+        const quizData = [
+            { q: "동양과 서양을 이어준 무역 길", a: "비단길", color: "#FF9800" },   // Orange
+            { q: "나라끼리 물건을 사고 파는 것", a: "무역", color: "#2196F3" },     // Blue
+            { q: "서아시아의 대표 종교", a: "이슬람교", color: "#4CAF50" },         // Green
+            { q: "이슬람교 사원의 이름", a: "모스크", color: "#9C27B0" },           // Purple
+            { q: "전쟁 없이 사이좋은 상태", a: "평화", color: "#E91E63" }           // Pink
+        ];
+
+        const GRID_SIZE = 6;
+        let grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(""));
+        let solvedCount = 0;
+
+        // --- Grid Setup ---
+        function placeWords() {
+            const sorted = [...quizData].sort((a, b) => b.a.length - a.a.length);
+            grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(""));
+
+            sorted.forEach(item => {
+                const word = item.a;
+                let placed = false;
+                let attempts = 0;
+                while (!placed && attempts < 200) {
+                    const dir = Math.random() > 0.5 ? 'H' : 'V';
+                    const r = Math.floor(Math.random() * GRID_SIZE);
+                    const c = Math.floor(Math.random() * GRID_SIZE);
+                    if (canPlace(word, r, c, dir)) {
+                        doPlace(word, r, c, dir);
+                        placed = true;
+                    }
+                    attempts++;
+                }
+            });
+        }
+
+        function canPlace(word, r, c, dir) {
+            if (dir === 'H') {
+                if (c + word.length > GRID_SIZE) return false;
+                for (let i = 0; i < word.length; i++) {
+                    if (grid[r][c + i] !== "" && grid[r][c + i] !== word[i]) return false;
+                }
+            } else {
+                if (r + word.length > GRID_SIZE) return false;
+                for (let i = 0; i < word.length; i++) {
+                    if (grid[r + i][c] !== "" && grid[r + i][c] !== word[i]) return false;
+                }
+            }
+            return true;
+        }
+
+        function doPlace(word, r, c, dir) {
+            for (let i = 0; i < word.length; i++) {
+                if (dir === 'H') grid[r][c + i] = word[i];
+                else grid[r + i][c] = word[i];
+            }
+        }
+
+        function fillRandom() {
+            const chars = "가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허수우주추쿠투푸후";
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    if (grid[r][c] === "") grid[r][c] = chars[Math.floor(Math.random() * chars.length)];
+                }
+            }
+        }
+
+        placeWords();
+        fillRandom();
+
+        // --- Render ---
+        const gridEl = document.getElementById('grid');
+        const quizListEl = document.getElementById('quiz-list');
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+            for (let c = 0; c < GRID_SIZE; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.textContent = grid[r][c];
+                cell.dataset.r = r;
+                cell.dataset.c = c;
+
+                cell.addEventListener('mousedown', handleMouseDown);
+                cell.addEventListener('mouseenter', handleMouseEnter);
+
+                gridEl.appendChild(cell);
+            }
+        }
+        document.addEventListener('mouseup', handleMouseUp);
+
+        // Initial Quiz List Render
+        renderQuizList();
+
+        function renderQuizList() {
+            quizListEl.innerHTML = "";
+            quizData.forEach((item) => {
+                const div = document.createElement('div');
+                div.className = 'quiz-item';
+                div.id = `quiz-${item.a}`;
+
+                // Apply a subtle hint of color to the border initially
+                div.style.borderLeftColor = "#BDBDBD";
+
+                div.innerHTML = `
+                <div class="question">Q. ${item.q}</div>
+                <div class="answer-reveal" style="color:${item.color}">정답: ${item.a}</div>
+            `;
+                quizListEl.appendChild(div);
+            });
+        }
+
+        // --- Drag Interaction ---
+        let isDragging = false;
+        let startCell = null;
+        let currentSelection = [];
+
+        function handleMouseDown(e) {
+            if (e.button !== 0) return;
+            if (e.target.classList.contains('found')) return;
+
+            isDragging = true;
+            startCell = e.target;
+            highlightRange(startCell, startCell);
+        }
+
+        function handleMouseEnter(e) {
+            if (!isDragging) return;
+            highlightRange(startCell, e.target);
+        }
+
+        function handleMouseUp() {
+            if (!isDragging) return;
+            isDragging = false;
+            checkSelection();
+
+            // Remove selection highlight (orange dragging color)
+            document.querySelectorAll('.cell.selected').forEach(c => c.classList.remove('selected'));
+
+            startCell = null;
+            currentSelection = [];
+        }
+
+        function highlightRange(start, end) {
+            document.querySelectorAll('.cell.selected').forEach(c => c.classList.remove('selected'));
+            currentSelection = [];
+
+            const r1 = parseInt(start.dataset.r);
+            const c1 = parseInt(start.dataset.c);
+            const r2 = parseInt(end.dataset.r);
+            const c2 = parseInt(end.dataset.c);
+
+            let cellsToSelect = [];
+
+            if (r1 === r2) { // Horizontal
+                const minC = Math.min(c1, c2);
+                const maxC = Math.max(c1, c2);
+                for (let c = minC; c <= maxC; c++) cellsToSelect.push({ r: r1, c: c });
+            }
+            else if (c1 === c2) { // Vertical
+                const minR = Math.min(r1, r2);
+                const maxR = Math.max(r1, r2);
+                for (let r = minR; r <= maxR; r++) cellsToSelect.push({ r: r, c: c1 });
+            }
+            else if (Math.abs(r1 - r2) === Math.abs(c1 - c2)) { // Diagonal
+                const rStep = r2 > r1 ? 1 : -1;
+                const cStep = c2 > c1 ? 1 : -1;
+                let currR = r1;
+                let currC = c1;
+                const dist = Math.abs(r1 - r2);
+                for (let i = 0; i <= dist; i++) {
+                    cellsToSelect.push({ r: currR, c: currC });
+                    currR += rStep;
+                    currC += cStep;
+                }
+            } else {
+                cellsToSelect.push({ r: r1, c: c1 });
+            }
+
+            cellsToSelect.forEach(pos => {
+                const index = pos.r * GRID_SIZE + pos.c;
+                const cell = gridEl.children[index];
+                if (!cell.classList.contains('found')) {
+                    cell.classList.add('selected');
+                    currentSelection.push(cell);
+                }
+            });
+        }
+
+        function checkSelection() {
+            if (currentSelection.length === 0) return;
+
+            const text = currentSelection.map(c => c.textContent).join('');
+            const reversed = text.split('').reverse().join('');
+
+            // Find matching quiz item
+            let matchedItem = quizData.find(d => d.a === text || d.a === reversed);
+
+            if (matchedItem) {
+                // Success! Apply Specific Color
+                currentSelection.forEach(c => {
+                    c.classList.remove('selected');
+                    c.classList.add('found');
+                    c.style.backgroundColor = matchedItem.color; // Unique Color
+                });
+
+                // Mark quiz as solved
+                const quizDiv = document.getElementById(`quiz-${matchedItem.a}`);
+                if (quizDiv && !quizDiv.classList.contains('solved')) {
+                    quizDiv.classList.add('solved');
+
+                    // Update quiz card style to match the word
+                    quizDiv.style.borderLeftColor = matchedItem.color;
+                    quizDiv.style.backgroundColor = lightenColor(matchedItem.color, 90);
+
+                    solvedCount++;
+                    if (solvedCount === quizData.length) {
+                        setTimeout(() => alert("🌈 축하합니다! 5가지 역사의 색을 모두 찾았어요! 🌈"), 100);
+                    }
+                }
+            }
+        }
+
+        // Helper to lighten color for background (Simple Hex logic)
+        // For simplicity, we just use a very light opacity or fallback logic. 
+        // Actually, setting opacity via rgba is easier, but let's just stick to white/light gray background change
+        // or just let the border do the work.
+        function lightenColor(color, percent) {
+            // Just return a very light version or 'white' with specific border.
+            // We'll trust css to handle the main look, but let's try to return a tinted white.
+            return "#FFFFFF";
+        }
+
+    </script>
+
+</body>
+
+</html>

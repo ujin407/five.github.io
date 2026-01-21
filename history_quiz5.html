@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신나는 세계사 탐험</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Jua', 'Noto Sans KR', sans-serif;
+            background-color: #fce4ec;
+            /* Soft pink background */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #ff8a80;
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 2px 2px 0px #e53935;
+        }
+
+        .subtitle {
+            color: #ffebee;
+            margin-top: 10px;
+            font-size: 1.2em;
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 800px;
+            margin: 30px auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            box-sizing: border-box;
+            border: 5px solid #ffccbc;
+        }
+
+        .level-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .level-btn {
+            background-color: #ffd180;
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: 'Jua', sans-serif;
+            font-size: 1.2em;
+            color: #bf360c;
+            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0 5px #ffab40;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-3px);
+            background-color: #ffab40;
+            color: white;
+        }
+
+        .level-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 #ffab40;
+        }
+
+        .quiz-section {
+            display: none;
+            text-align: center;
+        }
+
+        .quiz-image {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #3e2723;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #e1f5fe;
+            border: 2px solid #81d4fa;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: #0277bd;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            background: #b3e5fc;
+            transform: scale(1.02);
+        }
+
+        .option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .option.wrong {
+            background: #ffcdd2;
+            border-color: #ef5350;
+            color: #c62828;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3e0;
+            border-radius: 10px;
+            color: #e65100;
+            display: none;
+            font-size: 1.1em;
+        }
+
+        .back-btn {
+            margin-top: 30px;
+            background: #90a4ae;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .back-btn:hover {
+            background: #607d8b;
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            background: #f5f5f5;
+            height: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: #4db6ac;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .score-board {
+            font-size: 1.5em;
+            color: #d81b60;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div style="position: absolute; top: 20px; left: 20px;">
+            <a href="index5.html"
+                style="text-decoration:none; font-size:1.2rem; background: rgba(255,255,255,0.3); color: white; padding: 5px 15px; border-radius: 20px;">🔙</a>
+        </div>
+        <h1>🌍 신나는 세계사 탐험</h1>
+        <div class="subtitle">타임머신을 타고 과거로 여행을 떠나요!</div>
+    </header>
+
+    <div id="game-container">
+        <!-- Level Selector -->
+        <div id="level-selector">
+            <h2 style="text-align: center; color: #5d4037;">어느 시대로 떠나볼까요?</h2>
+            <div class="score-board" style="text-align: center;">나의 역사 탐험 점수: <span id="total-score">0</span>점</div>
+            <div class="level-selector">
+                <button class="level-btn" onclick="startLevel(0)">🏰 1. 동아시아와 무역<br><span style="font-size:0.7em">(당나라,
+                        송나라, 몽골)</span></button>
+                <button class="level-btn" onclick="startLevel(1)">🕌 2. 이슬람과 서양<br><span style="font-size:0.7em">(종교와
+                        문화의 만남)</span></button>
+                <button class="level-btn" onclick="startLevel(2)">🚂 3. 혁명과 발전<br><span style="font-size:0.7em">(시민혁명,
+                        산업화)</span></button>
+                <button class="level-btn" onclick="startLevel(3)">⚔️ 4. 전쟁과 평화<br><span style="font-size:0.7em">(세계 대전,
+                        독립 운동)</span></button>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="quiz-section">
+            <div class="progress-track">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div class="quiz-image" id="quiz-image">역사 이미지 상상하기</div>
+            <div id="question" class="question">문제 내용</div>
+            <div id="options" class="options"></div>
+            <div id="explanation" class="explanation"></div>
+            <button class="back-btn" onclick="showLevelSelector()">메인으로 돌아가기</button>
+        </div>
+    </div>
+
+    <script>
+        // Data based on the provided World History Standards, simplified for Elementary 4th Level logic (Gamification)
+        const levels = [
+            {
+                title: "동아시아와 무역",
+                questions: [
+                    {
+                        q: "중국 '당나라'는 서역과 활발하게 교류했어요. 동양과 서양을 이어주던 길의 이름은?",
+                        a: ["비단길 (실크로드)", "바닷길", "하늘길", "얼음길"],
+                        correct: 0,
+                        desc: "당나라는 개방적인 정책을 펼쳤고, '비단길'을 통해 서역의 문화를 받아들였어요."
+                    },
+                    {
+                        q: "몽골 제국 시대에는 몽골의 말이 달리는 '역참' 덕분에 동서양 교류가 더 빨라졌어요. 이때 전래된 중국의 발명품이 아닌 것은?",
+                        a: ["화약", "나침반", "종이", "스마트폰"],
+                        correct: 3,
+                        desc: "화약, 나침반, 인쇄술 등은 동양에서 서양으로 전해졌지만, 스마트폰은 아니에요!"
+                    }
+                ]
+            },
+            {
+                title: "이슬람과 서양",
+                questions: [
+                    {
+                        q: "이슬람교를 믿는 사람들이 절을 하는 곳, 지붕이 둥글고 첨탑이 있는 건축물을 무엇이라 부를까요?",
+                        a: ["모스크", "아파트", "백화점", "도서관"],
+                        correct: 0,
+                        desc: "이슬람교 사원은 '모스크'라고 불러요. 돔 지붕과 뾰족한 탑이 특징이죠."
+                    },
+                    {
+                        q: "유럽의 기독교 세계와 이슬람 세계가 성지를 두고 벌인 전쟁의 이름은?",
+                        a: ["십자군 전쟁", "별들의 전쟁", "장미 전쟁", "골목 대장 선발전"],
+                        correct: 0,
+                        desc: "십자군 전쟁은 종교적 이유로 시작되었지만, 결과적으로 동서양 문화 교류를 가져왔어요."
+                    }
+                ]
+            },
+            {
+                title: "혁명과 발전",
+                questions: [
+                    {
+                        q: "왕이 마음대로 하던 시대를 끝내고, 시민이 주인이 되는 나라를 만들기 위해 일어난 사건은?",
+                        a: ["시민 혁명", "운동회", "반상회", "생일 파티"],
+                        correct: 0,
+                        desc: "프랑스 혁명 같은 시민 혁명을 통해 우리는 자유와 평등을 얻게 되었어요."
+                    },
+                    {
+                        q: "기계와 공장이 생겨나 물건을 아주 많이, 빨리 만들게 된 변화를 무엇이라 할까요?",
+                        a: ["산업 혁명", "농업 혁명", "정보 혁명", "청소 혁명"],
+                        correct: 0,
+                        desc: "영국에서 시작된 산업 혁명으로 기차도 생기고 도시가 커졌답니다."
+                    }
+                ]
+            },
+            {
+                title: "전쟁과 평화",
+                questions: [
+                    {
+                        q: "강한 나라들이 약한 나라를 침략하여 식민지로 만드는 것을 무엇이라 할까요?",
+                        a: ["제국주의", "민주주의", "평화주의", "채식주의"],
+                        correct: 0,
+                        desc: "제국주의 국가들은 아시아와 아프리카의 여러 나라를 괴롭혔어요."
+                    },
+                    {
+                        q: "20세기 전반, 전 세계가 두 편으로 나뉘어 싸운 큰 전쟁은?",
+                        a: ["세계 대전", "골목 싸움", "물총 싸움", "우주 전쟁"],
+                        correct: 0,
+                        desc: "두 차례의 세계 대전은 인류에게 큰 아픔을 주었고, 이후 평화를 위한 노력이 이어졌어요."
+                    }
+                ]
+            }
+        ];
+
+        let currentLevel = 0;
+        let currentQuestionIndex = 0;
+        let totalScore = 0;
+
+        const levelSelector = document.getElementById('level-selector');
+        const quizSection = document.getElementById('quiz-section');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const explanationEl = document.getElementById('explanation');
+        const totalScoreEl = document.getElementById('total-score');
+        const progressBar = document.getElementById('progress-bar');
+        const quizImage = document.getElementById('quiz-image');
+
+        function showLevelSelector() {
+            levelSelector.style.display = 'block';
+            quizSection.style.display = 'none';
+            totalScoreEl.innerText = totalScore;
+        }
+
+        function startLevel(index) {
+            currentLevel = index;
+            currentQuestionIndex = 0;
+            levelSelector.style.display = 'none';
+            quizSection.style.display = 'block';
+            quizSection.classList.add('fade-in');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const levelData = levels[currentLevel];
+            const qData = levelData.questions[currentQuestionIndex];
+
+            // Update Progress
+            const progress = ((currentQuestionIndex) / levelData.questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Load Content
+            questionEl.innerText = `[${levelData.title}] Q${currentQuestionIndex + 1}. ${qData.q}`;
+            explanationEl.style.display = 'none';
+            explanationEl.innerText = qData.desc;
+
+            // Visual Placeholder Update (Flavor)
+            quizImage.innerText = getEmojiBanner(currentLevel);
+
+            optionsEl.innerHTML = '';
+            qData.a.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, idx, qData.correct);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function getEmojiBanner(level) {
+            if (level === 0) return "🐪 🏯 📜";
+            if (level === 1) return "🕌 🌙 ⚔️";
+            if (level === 2) return "🚂 🏭 🇫🇷";
+            if (level === 3) return "🌍 🎖️ 🕊️";
+            return "🗺️";
+        }
+
+        function checkAnswer(btn, selectedIdx, correctIdx) {
+            // Prevent multiple clicks
+            const opts = document.querySelectorAll('.option');
+            opts.forEach(o => o.onclick = null);
+
+            if (selectedIdx === correctIdx) {
+                btn.classList.add('correct');
+                totalScore += 25; // Simple scoring
+                explanationEl.innerHTML = `<strong>정답입니다! 🙆‍♂️</strong><br>${explanationEl.innerText}`;
+            } else {
+                btn.classList.add('wrong');
+                opts[correctIdx].classList.add('correct');
+                explanationEl.innerHTML = `<strong>아쉽네요! 🙅‍♂️</strong><br>${explanationEl.innerText}`;
+            }
+
+            explanationEl.style.display = 'block';
+
+            // Next question or finish
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < levels[currentLevel].questions.length) {
+                    loadQuestion();
+                } else {
+                    alert(`"${levels[currentLevel].title}" 탐험 완료! \n메인으로 돌아갑니다.`);
+                    showLevelSelector();
+                }
+            }, 3000); // 3 seconds to read explanation
+        }
+    </script>
+
+</body>
+
+</html>
